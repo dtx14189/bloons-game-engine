@@ -1,0 +1,6 @@
+{
+	"name": "engine",
+    "dependencies": {
+		"bindbc-sdl": "~>2.2.2"
+	}
+}
