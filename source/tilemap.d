@@ -84,13 +84,13 @@ struct Tilemap {
         mTileSet = tileSet;
         writeln("TileSet copied, has ", mTileSet.mRectTiles.length, " tiles");
         
-        // initialize all tiles to "empty"
+        // initialize all tiles to "empty" (grass)
         writeln("Initializing tiles array...");
         mTiles = new int[][](mNumTilesHeight);
         for (int i = 0; i < mNumTilesHeight; ++i) {
             mTiles[i] = new int[](mNumTilesWidth);
             for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = -1;
+                mTiles[i][j] = 0; // Initialize to tile 0 (grass)
             }
         }
         writeln("Tiles array initialized");

@@ -4,6 +4,7 @@ import bindbc.sdl;
 import scene;
 import tilemap;
 import gameobject;
+import textrenderer;
 import std.stdio;
 
 class GameplayScene : Scene {
@@ -57,16 +58,18 @@ class GameplayScene : Scene {
             writeln("ERROR rendering tilemap: ", e.msg);
         }
 
-        // Draw ESC hint
+        // Draw ESC hint background
+        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_FRect hintRect = SDL_FRect(10, 10, 140, 25);
+        SDL_RenderFillRect(mRenderer, &hintRect);
+        
+        // Draw hint border
         SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        SDL_FRect hintRect = SDL_FRect(10, 10, 120, 20);
         SDL_RenderRect(mRenderer, &hintRect);
         
-        // Draw small dots to indicate "Press ESC"
-        for (int i = 0; i < 8; i++) {
-            SDL_FRect dot = SDL_FRect(15 + i * 12, 17, 6, 6);
-            SDL_RenderFillRect(mRenderer, &dot);
-        }
+        // Draw text "PRESS ESC"
+        SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+        TextRenderer.renderText(mRenderer, "PRESS ESC", 18, 16, 0.8);
     }
 
     bool shouldReturnToMenu() {

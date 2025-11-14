@@ -2,6 +2,7 @@ module mainmenuscene;
 
 import bindbc.sdl;
 import scene;
+import textrenderer;
 import std.conv;
 import std.stdio;
 
@@ -38,16 +39,16 @@ class MainMenuScene : Scene {
 
         // Create menu buttons
         float centerX = 320;
-        float startY = 150;
+        float startY = 160;
         float buttonWidth = 200;
         float buttonHeight = 50;
-        float spacing = 70;
+        float spacing = 60;
 
-        // Title area is at top, buttons start at 150
-        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "Map 1 - Easy", 0);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "Map 2 - Medium", 1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "Map 3 - Hard", 2);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3 + 20, buttonWidth, buttonHeight, "Quit", -2);
+        // Title area is at top, buttons start at 160
+        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "MAP 1 - EASY", 0);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "MAP 2 - MEDIUM", 1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "MAP 3 - HARD", 2);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3 + 20, buttonWidth, buttonHeight, "QUIT", -2);
     }
 
     override void handleInput(SDL_Event event) {
@@ -87,19 +88,21 @@ class MainMenuScene : Scene {
     }
 
     override void render() {
-        // Draw title - "TOWER DEFENSE"
+        // Draw title background
         SDL_SetRenderDrawColor(mRenderer, 255, 215, 0, SDL_ALPHA_OPAQUE); // Gold
-        SDL_FRect titleRect = SDL_FRect(170, 50, 300, 60);
+        SDL_FRect titleRect = SDL_FRect(220, 60, 200, 60);
         SDL_RenderFillRect(mRenderer, &titleRect);
 
         // Draw title border
         SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
         SDL_RenderRect(mRenderer, &titleRect);
+        
+        // Draw title text - "BLOONS" centered
+        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE); // Black text
+        TextRenderer.renderText(mRenderer, "BLOONS", 275, 80, 1.5);
 
-        // Draw buttons with numbers to identify them
-        for (size_t idx = 0; idx < mButtons.length; ++idx) {
-            Button button = mButtons[idx];
-            
+        // Draw buttons
+        foreach (button; mButtons) {
             // Button fill
             if (button.isHovered) {
                 SDL_SetRenderDrawColor(mRenderer, 100, 200, 100, SDL_ALPHA_OPAQUE); // Green when hovered
@@ -117,44 +120,20 @@ class MainMenuScene : Scene {
                 SDL_RenderRect(mRenderer, &innerRect);
             }
 
-            // Draw button number/identifier
-            drawButtonIdentifier(button.rect.x + 20, button.rect.y + 15, cast(int)idx);
+            // Draw button text
+            SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE); // White text
+            float textX = button.rect.x + 15;
+            float textY = button.rect.y + 18;
+            if (button.mapIndex == -2) { // QUIT button
+                textX = button.rect.x + 80;  
+                textY = button.rect.y + 18;  
+            }
+            TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
         }
 
         // Draw instruction at bottom
-        SDL_SetRenderDrawColor(mRenderer, 200, 200, 200, SDL_ALPHA_OPAQUE);
-        SDL_FRect instructRect = SDL_FRect(200, 420, 240, 30);
-        SDL_RenderRect(mRenderer, &instructRect);
-        
-        // "Click to select"
-        for (int i = 0; i < 12; i++) {
-            SDL_FRect dot = SDL_FRect(210 + i * 18, 432, 6, 6);
-            SDL_RenderFillRect(mRenderer, &dot);
-        }
-    }
-
-    // Draw button identifier (0, 1, 2 = maps, 3 = quit)
-    void drawButtonIdentifier(float x, float y, int idx) {
         SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        
-        if (idx < 3) {
-            // Draw "MAP X" pattern
-            // Draw several squares to represent the map number
-            float squareSize = 12;
-            float spacing = 16;
-            for (int i = 0; i <= idx; i++) {
-                SDL_FRect square = SDL_FRect(x + i * spacing, y, squareSize, squareSize);
-                SDL_RenderFillRect(mRenderer, &square);
-            }
-        } else {
-            // Draw X for quit button
-            for (int i = 0; i < 20; i++) {
-                SDL_FRect dot1 = SDL_FRect(x + i, y + i * 0.8f, 3, 3);
-                SDL_FRect dot2 = SDL_FRect(x + i, y + 16 - i * 0.8f, 3, 3);
-                SDL_RenderFillRect(mRenderer, &dot1);
-                SDL_RenderFillRect(mRenderer, &dot2);
-            }
-        }
+        TextRenderer.renderText(mRenderer, "CLICK TO SELECT", 260, 445, 1.0);
     }
 
     bool shouldStartGame() {
