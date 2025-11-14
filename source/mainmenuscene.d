@@ -3,6 +3,7 @@ module mainmenuscene;
 import bindbc.sdl;
 import scene;
 import textrenderer;
+import resourcemanager;
 import std.conv;
 import std.stdio;
 
@@ -30,12 +31,14 @@ class MainMenuScene : Scene {
     bool mStartGame;
     bool mQuit;
     int mSelectedMap;
+    string mBackgroundImagePath;  // Path to background image
 
     this(SDL_Renderer* renderer) {
         super(renderer);
         mStartGame = false;
         mQuit = false;
         mSelectedMap = -1;
+        mBackgroundImagePath = "./assets/images/menu_background.bmp";  // Set your background image path here
 
         // Create menu buttons
         float centerX = 320;
@@ -88,6 +91,18 @@ class MainMenuScene : Scene {
     }
 
     override void render() {
+        // Draw background image if available
+        SDL_Texture* bgTexture = ResourceManager.getInstance().loadImageResource(mRenderer, mBackgroundImagePath);
+        if (bgTexture !is null) {
+            // Render background to fill entire screen (640x480)
+            SDL_FRect bgRect = SDL_FRect(0, 0, 640, 480);
+            SDL_RenderTexture(mRenderer, bgTexture, null, &bgRect);
+        } else {
+            // Fallback: draw a solid background color if image fails to load
+            SDL_SetRenderDrawColor(mRenderer, 20, 20, 40, SDL_ALPHA_OPAQUE); // Dark blue
+            SDL_RenderClear(mRenderer);
+        }
+        
         // Draw title background
         SDL_SetRenderDrawColor(mRenderer, 255, 215, 0, SDL_ALPHA_OPAQUE); // Gold
         SDL_FRect titleRect = SDL_FRect(220, 60, 200, 60);
@@ -125,7 +140,7 @@ class MainMenuScene : Scene {
             float textX = button.rect.x + 15;
             float textY = button.rect.y + 18;
             if (button.mapIndex == -2) { // QUIT button
-                textX = button.rect.x + 80;  
+                textX = button.rect.x + 76;  
                 textY = button.rect.y + 18;  
             }
             TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
@@ -133,7 +148,7 @@ class MainMenuScene : Scene {
 
         // Draw instruction at bottom
         SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        TextRenderer.renderText(mRenderer, "CLICK TO SELECT", 260, 445, 1.0);
+        TextRenderer.renderText(mRenderer, "CLICK TO SELECT", 260, 455, 1.0);
     }
 
     bool shouldStartGame() {
