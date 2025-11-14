@@ -5,9 +5,13 @@ import bindbc.sdl;
 
 import std.string;
 
+import scene;
+
 struct GameApplication {
     SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
+
+    Scene mScene;
 
     bool mGameRunning;
 
@@ -16,6 +20,8 @@ struct GameApplication {
         mRenderer = SDL_CreateRenderer(mWindow, null);
 
         mGameRunning = true;  
+
+        mScene = Scene(mRenderer, "temp");
     }
 
     ~this() {
@@ -36,7 +42,10 @@ struct GameApplication {
     }
 
     void render() {
-
+        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_RenderClear(mRenderer);
+        mScene.render();
+        SDL_RenderPresent(mRenderer);
     }
 
     void advanceFrame() {
