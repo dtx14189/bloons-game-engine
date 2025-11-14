@@ -2,19 +2,24 @@ module scene;
 
 import bindbc.sdl;
 
-import tilemap;
-import gameobject;
+// Base class for all scenes
+class Scene {
+    SDL_Renderer* mRenderer;
 
-struct Scene {
-    Tilemap mTilemap;
-    GameObject[] mGameObjects;
+    this(SDL_Renderer* renderer) {
+        mRenderer = renderer;
+    }
 
-    this(SDL_Renderer* renderer, string filepath) {
-        TileSet tileSet = TileSet("temp");
-        mTilemap = Tilemap(renderer, tileSet, "temp");
+    // Virtual methods to be overridden by derived classes
+    void handleInput(SDL_Event event) {
+        // Override in derived classes
+    }
+
+    void update() {
+        // Override in derived classes
     }
 
     void render() {
-        mTilemap.render();
+        // Override in derived classes
     }
 }
