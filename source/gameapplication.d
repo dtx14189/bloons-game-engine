@@ -5,6 +5,9 @@ import bindbc.sdl;
 
 import std.string;
 import std.stdio;
+import std.algorithm;
+import std.json;
+import std.conv;
 
 import scene;
 import mainmenuscene;
@@ -20,13 +23,16 @@ struct GameApplication {
     SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
 
+    GameplayScene[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene
+    MainMenuScene mMenuScene;
+
     Scene mCurrentScene;
     GameState mGameState;
 
     bool mGameRunning;
     int mSelectedMap;
 
-    this(string title) {
+    this(string title, string[] args) {
         mWindow = SDL_CreateWindow(title.toStringz, 640, 480, SDL_WINDOW_ALWAYS_ON_TOP);
         mRenderer = SDL_CreateRenderer(mWindow, null);
 
@@ -35,7 +41,26 @@ struct GameApplication {
         mSelectedMap = -1;
 
         // Start with main menu
-        mCurrentScene = new MainMenuScene(mRenderer);
+        mMenuScene = new MainMenuScene(mRenderer);
+        mCurrentScene = mMenuScene;
+        
+        loadGameData(args[1]);
+    }
+
+    ~this() {
+        SDL_DestroyRenderer(mRenderer);
+        SDL_DestroyWindow(mWindow);
+    }
+
+    void loadGameData(string filepath) {
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+
+        foreach (sceneNumber, sceneFilepath ; j["scenes"].object) {
+            int mapIdx = sceneNumber.to!int - 1;
+            mGameplayScenes[mapIdx] = new GameplayScene(mRenderer, sceneFilepath.str);
+        }
     }
 
     void input() {
@@ -95,20 +120,21 @@ struct GameApplication {
 
     void switchToMainMenu() {
         writeln("Switching to main menu");
-        mCurrentScene = null;  // Let GC clean up old scene
-        mCurrentScene = new MainMenuScene(mRenderer);
+        mMenuScene.mStartGame = false;
+        mCurrentScene = mMenuScene;
         mGameState = GameState.MAIN_MENU;
-        writeln("Main menu created");
+        
+        writeln("Switched to main menu");
     }
 
     void switchToGameplay() {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        mCurrentScene = null;  // Let GC clean up old scene
         
         writeln("Creating gameplay scene...");
-        mCurrentScene = new GameplayScene(mRenderer, mSelectedMap);
+        mGameplayScenes[mSelectedMap].mReturnToMenu = false;
+        mCurrentScene = mGameplayScenes[mSelectedMap];
         mGameState = GameState.GAMEPLAY;
-        writeln("Gameplay scene created successfully!");
+        writeln("Swtiched to gameplay scene successfully!");
     }
 
     void advanceFrame() {

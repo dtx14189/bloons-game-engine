@@ -65,10 +65,9 @@ struct Tilemap {
 
     TileSet mTileSet; // set of available tiles
     int[][] mTiles;
-    int mMapIndex;
     string mTilesetFilepath; // Store the filepath
 
-    this(SDL_Renderer* renderer, TileSet tileSet, int mapIndex) {
+    this(SDL_Renderer* renderer, TileSet tileSet, int[][] grid) {
         import std.stdio;
         writeln("Tilemap constructor - start");
         
@@ -77,129 +76,22 @@ struct Tilemap {
         mNumTilesWidth = 16;
         mNumTilesHeight = 12;
         mTileSize = 40;
-        mMapIndex = mapIndex;
         mTilesetFilepath = tileSet.mFilepath;
 
         // Copy the tileset
         mTileSet = tileSet;
         writeln("TileSet copied, has ", mTileSet.mRectTiles.length, " tiles");
         
-        // initialize all tiles to "empty" (grass)
+        // fill in all tiles with grid
         writeln("Initializing tiles array...");
         mTiles = new int[][](mNumTilesHeight);
         for (int i = 0; i < mNumTilesHeight; ++i) {
             mTiles[i] = new int[](mNumTilesWidth);
             for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = 0; // Initialize to tile 0 (grass)
+                mTiles[i][j] = grid[i][j]; 
             }
         }
         writeln("Tiles array initialized");
-        
-        // Setup map based on index
-        writeln("Setting up map ", mapIndex);
-        setupMap(mapIndex);
-        writeln("Tilemap constructor - complete");
-    }
-
-    void setupMap(int mapIndex) {
-        switch (mapIndex) {
-            case 0:
-                setupMap1(); // Easy - straight path
-                break;
-            case 1:
-                setupMap2(); // Medium - L-shaped path
-                break;
-            case 2:
-                setupMap3(); // Hard - S-shaped path
-                break;
-            default:
-                setupMap1();
-                break;
-        }
-    }
-
-    // Map 1: Simple straight path (Easy)
-    void setupMap1() {
-        // Fill background
-        for (int i = 0; i < mNumTilesHeight; ++i) {
-            for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = 0;
-            }
-        }
-
-        // Horizontal path in the middle
-        for (int j = 0; j < mNumTilesWidth; ++j) {
-            mTiles[5][j] = 1;
-            mTiles[6][j] = 1;
-        }
-    }
-
-    // Map 2: L-shaped path (Medium)
-    void setupMap2() {
-        // Fill background
-        for (int i = 0; i < mNumTilesHeight; ++i) {
-            for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = 0;
-            }
-        }
-
-        // Horizontal section (left side)
-        for (int j = 0; j < 8; ++j) {
-            mTiles[5][j] = 1;
-            mTiles[6][j] = 1;
-        }
-
-        // Vertical section going down
-        for (int i = 5; i < 10; ++i) {
-            mTiles[i][7] = 1;
-            mTiles[i][8] = 1;
-        }
-
-        // Horizontal section (right side)
-        for (int j = 8; j < mNumTilesWidth; ++j) {
-            mTiles[9][j] = 1;
-            mTiles[10][j] = 1;
-        }
-    }
-
-    // Map 3: S-shaped path (Hard)
-    void setupMap3() {
-        // Fill background
-        for (int i = 0; i < mNumTilesHeight; ++i) {
-            for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = 0;
-            }
-        }
-
-        // First horizontal section (top)
-        for (int j = 0; j < 10; ++j) {
-            mTiles[2][j] = 1;
-            mTiles[3][j] = 1;
-        }
-
-        // First vertical section going down
-        for (int i = 3; i < 7; ++i) {
-            mTiles[i][9] = 1;
-            mTiles[i][10] = 1;
-        }
-
-        // Second horizontal section (middle, going left)
-        for (int j = 5; j < 10; ++j) {
-            mTiles[6][j] = 1;
-            mTiles[7][j] = 1;
-        }
-
-        // Second vertical section going down
-        for (int i = 7; i < 10; ++i) {
-            mTiles[i][5] = 1;
-            mTiles[i][6] = 1;
-        }
-
-        // Final horizontal section (bottom, going right)
-        for (int j = 6; j < mNumTilesWidth; ++j) {
-            mTiles[9][j] = 1;
-            mTiles[10][j] = 1;
-        }
     }
 
     void render() {
@@ -241,8 +133,7 @@ struct Tilemap {
         for (int j = 0; j < mNumTilesWidth; ++j) {
             for (int i = 0; i < mNumTilesHeight; ++i) {
                 if (mTiles[i][j] == 1) {
-                    return SDL_FPoint(j * mTileSize + mTileSize / 2, 
-                                     i * mTileSize + mTileSize / 2);
+                    return tilemapIndicesToCoords(i, j);
                 }
             }
         }
@@ -255,11 +146,15 @@ struct Tilemap {
         for (int j = mNumTilesWidth - 1; j >= 0; --j) {
             for (int i = 0; i < mNumTilesHeight; ++i) {
                 if (mTiles[i][j] == 1) {
-                    return SDL_FPoint(j * mTileSize + mTileSize / 2, 
-                                     i * mTileSize + mTileSize / 2);
+                    return tilemapIndicesToCoords(i, j);
                 }
             }
         }
         return SDL_FPoint(640, 240); // default to middle right
+    }
+
+    // converts a pair of tilemap indices into (x,y) coords
+    SDL_FPoint tilemapIndicesToCoords(int i, int j) {
+        return SDL_FPoint(j * mTileSize + mTileSize / 2, i * mTileSize + mTileSize / 2);
     }
 }

@@ -1,0 +1,7 @@
+{
+    "scenes" : {
+        "1" : "./assets/jsons/level1.json",
+        "2" : "./assets/jsons/level2.json",
+        "3" : "./assets/jsons/level3.json"
+    }
+}

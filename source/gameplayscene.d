@@ -1,6 +1,10 @@
 module gameplayscene;
 
 import bindbc.sdl;
+
+import std.algorithm;
+import std.json;
+
 import scene;
 import tilemap;
 import gameobject;
@@ -12,24 +16,57 @@ import scripts.balloon;
 class GameplayScene : Scene {
     Tilemap mTilemap;
     GameObject[] mGameObjects;
-    int mMapIndex;
     bool mReturnToMenu;
 
-    this(SDL_Renderer* renderer, int mapIndex) {
+    this(SDL_Renderer* renderer, string filepath) {
         super(renderer);
-        writeln("GameplayScene constructor called with map ", mapIndex);
-        mMapIndex = mapIndex;
+        writeln("GameplayScene constructor called");
         mReturnToMenu = false;
+
+        loadSceneData(filepath); 
+    }
+
+    void loadSceneData(string filepath) {
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
 
         // Create tileset
         writeln("Creating tileset...");
         TileSet tileSet = TileSet("./assets/images/ground.bmp");
         writeln("Tileset created");
-        
+
+        // parse json for tilemap
+        writeln("Parsing json to construct tilemap...");
+        int[][] grid;
+        foreach (rowJson ; j["tilemap"].array) {
+            int[] row;
+            foreach (cell ; rowJson.array) {
+                row ~= cast(int)(cell.integer);
+            }
+            grid ~= row;
+        }
+        writeln("Finished parsing json for tilemap");
+
         // Create tilemap
         writeln("Creating tilemap...");
-        mTilemap = Tilemap(renderer, tileSet, mapIndex);
+        mTilemap = Tilemap(mRenderer, tileSet, grid);
         writeln("Tilemap created successfully!");
+
+        // parse json for balloon path
+        writeln("Parsing json to construct balloon path");
+        Path path = new Path();
+        foreach (indices ; j["path"].array) {
+            int r = cast(int)(indices.array[0].integer);
+            int c = cast(int)(indices.array[1].integer);
+            SDL_FPoint coords = mTilemap.tilemapIndicesToCoords(r, c);
+            path.addPoint(coords.x, coords.y);
+        }
+        writeln("Finished parsing json for balloon path");
+
+        // add balloons with path
+        makeBalloon(0, 0, 40, 40, path);
+
     }
 
     override void handleInput(SDL_Event event) {
