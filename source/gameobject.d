@@ -1,5 +1,76 @@
 module gameobject;
 
+import bindbc.sdl;
+
+import std.conv;
+
+import scene;
+import component;
+import scripts.script;
+
 class GameObject {
+    // Map of all game objects
+    static GameObject[size_t] sGameObjects;
+
+    // Retrieve a GameObject by Id
+    static GameObject getGameObject(size_t id) {
+        if (id in sGameObjects) {
+            return sGameObjects[id];
+        }
+        assert(0, "GameObject "~id.to!string~" does not exist");
+    }
+
+    Scene mScene;
+    IComponent[ComponentType] mComponents;
+    IScript mScript;
+
+    this(Scene s) {
+        mScene = s;
+
+        // increment id and create mapping from id to GameObject
+        sGameObjectCount += 1;
+        mId = sGameObjectCount;
+        sGameObjects[mId] = this;
+    }
+
+    void handleInput(SDL_Event event) {
+         
+    }
+
+    void update() {
+        mScript.update();
+        foreach (_, component ; mComponents) {
+            component.update();
+        }
+    }
+
+    void render() {
+        foreach (_, component; mComponents) {
+            component.render();
+        }
+    }
+
+    void assignScript(IScript script) {
+        script.mOwner = mId;
+        mScript = script;
+    }
+
+    void addComponent(ComponentType T)(IComponent component) {
+        component.mOwner = mId;
+        mComponents[T] = component;
+    }
+
+    IComponent getComponent(ComponentType T)() {
+        if (T in mComponents) {
+            return mComponents[T];
+        } else {
+            return null;
+        }
+    }
     
+    size_t getId() { return mId; }
+
+    private:
+    static size_t sGameObjectCount = 0;
+    size_t mId;
 }

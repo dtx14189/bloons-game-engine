@@ -6,6 +6,8 @@ import tilemap;
 import gameobject;
 import textrenderer;
 import std.stdio;
+import component;
+import scripts.balloon;
 
 class GameplayScene : Scene {
     Tilemap mTilemap;
@@ -41,6 +43,9 @@ class GameplayScene : Scene {
 
     override void update() {
         // Game logic will go here
+        foreach (ref go ; mGameObjects) {
+            go.update();
+        }
     }
 
     override void render() {
@@ -56,6 +61,11 @@ class GameplayScene : Scene {
             mTilemap.render();
         } catch (Exception e) {
             writeln("ERROR rendering tilemap: ", e.msg);
+        }
+
+        // Render game objects
+        foreach (ref go ; mGameObjects) {
+            go.render();
         }
 
         // Draw ESC hint background
@@ -74,5 +84,24 @@ class GameplayScene : Scene {
 
     bool shouldReturnToMenu() {
         return mReturnToMenu;
+    }
+
+    // makes a balloon sprite with (x,y) position, width w, and height h
+    // Note: this (x,y) position refers to the center of the sprite
+    void makeBalloon(float x, float y, float w, float h, Path path) {
+        GameObject sprite = makeSprite("balloon", x, y, w, h);
+        sprite.assignScript(new BalloonScript(path));
+        mGameObjects ~= sprite;
+    }  
+
+    private:
+    // makes a generic sprite 
+    GameObject makeSprite(string name, float x, float y, float w, float h) {
+        writeln("Creating ", name, " GameObject");
+        GameObject go = new GameObject(this);
+        writeln(name, " GameObject created succesfully with id ", go.getId());
+        go.addComponent!(ComponentType.TRANSFORM)(new TransformComponent(x, y, w, h));
+        go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(mRenderer, "./assets/images/balloon.bmp")); // file path is hard coded for now
+        return go;
     }
 }
