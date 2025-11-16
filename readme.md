@@ -1,7 +1,7 @@
 
 ## Game/Engine Publicity
 
-**Project Website**: *please edit the project website with a link here and also at the root directory of the READMD.md*
+**Project Website**: *https://zikangchenken.github.io/CPSC-5791-Final-Project/*
 
 ## Compilation Instructions
 
