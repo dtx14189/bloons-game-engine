@@ -114,7 +114,7 @@ struct Tilemap {
         } else {
             for (int i = 0; i < mNumTilesHeight; ++i) {
                 for (int j = 0; j < mNumTilesWidth; ++j) {
-                    mTiles[i][j] = -1;
+                    mTiles[i][j] = 0;
                 }
             }
         }

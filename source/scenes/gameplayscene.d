@@ -11,13 +11,52 @@ import scripts.balloon;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
+import utility.vec2;
 import component;
 import gameobject;
 
 class GameplayScene : Scene {
+    // abstraction for a wave of ballons
+    struct Wave { 
+        GameplayScene mScene;
+
+        long mStartTick;
+        int mBalloonCount; // total balloon count for the wave
+        int mSpawned; // balloons already spawned
+        long mInterval;
+        Vec2f mSpawnpoint;
+        Path mPath;
+
+        this(GameplayScene scene, long startTick, int count, Path path) {
+            mScene = scene;
+                
+            mStartTick = startTick;
+            mBalloonCount = count;
+            mPath = path;
+
+            mSpawned = 0;
+            mInterval = 200;
+
+            Vec2f start = path.getStart();
+            mSpawnpoint = Vec2f(start.x - mScene.mTilemap.getTileSize(), start.y);
+        }
+
+        bool spawnBalloon(long curTick) {
+            long intervalsPassed  = (curTick - mStartTick) / mInterval;
+            if (intervalsPassed >= mSpawned) {
+                mScene.makeBalloon(mSpawnpoint.x, mSpawnpoint.y, 40, 40, mPath);
+                mSpawned += 1;
+            }
+            return (mSpawned == mBalloonCount);
+        }
+    }
+
     Tilemap mTilemap;
     GameObject[] mGameObjects;
     bool mReturnToMenu;
+
+    Wave[] mWaves;
+    int mWaveIdx;
 
     this(SDL_Renderer* renderer, string filepath) {
         super(renderer);
@@ -49,9 +88,9 @@ class GameplayScene : Scene {
         Path path = new Path(pathFilepath);
         writeln("Balloon path created succesfully");
 
-        // add balloons with path
-        makeBalloon(0, 0, 40, 40, path);
-
+        // start wave of balloons with path
+        mWaveIdx = 0;
+        mWaves ~= Wave(this, SDL_GetTicks(), 10, path);
     }
 
     override void handleInput(SDL_Event event) {
@@ -65,6 +104,10 @@ class GameplayScene : Scene {
 
     override void update() {
         // Game logic will go here
+        if (mWaveIdx < mWaves.length && mWaves[mWaveIdx].spawnBalloon(SDL_GetTicks())) {
+            mWaveIdx += 1;
+        }
+
         foreach (ref go ; mGameObjects) {
             go.update();
         }

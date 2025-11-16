@@ -38,6 +38,13 @@ class Path {
         return mPoints[mPathIndex];
     }
 
+    Vec2f getStart() {
+        if (mPoints.length == 0) {
+            return Vec2f(-1, -1);
+        }
+        return getPoint(0);
+    }
+
     bool reachedEnd(size_t mPathIndex) {
         return (mPathIndex >= mPoints.length);
     }
@@ -78,7 +85,7 @@ class BalloonScript : IScript {
     Path mPath;
     size_t mPathIndex = 0;
 
-    const float mSpeed = 0.1; // hard coded for now
+    const float mSpeed = 0.2; // hard coded for now
 
     this(Path path) {
         mPath = path;

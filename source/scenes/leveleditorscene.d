@@ -53,18 +53,24 @@ struct TilemapCanvas {
         int mask = SDL_GetMouseState(&mouseX, &mouseY);
         if (inBounds(mouseX, mouseY)) {
             SDL_Point selected = mTilemap.coordsToIndices(mouseX, mouseY);
-            mHoveredRow = selected.x;
-            mHoveredCol = selected.y;
+            if (mEditorState == EditorState.TILE_SELECTOR) {
+                mHoveredRow = selected.x;
+                mHoveredCol = selected.y;
 
-            if (mask == SDL_BUTTON_LEFT) {
-                if (mEditorState == EditorState.TILE_SELECTOR) {
+                if (mask == SDL_BUTTON_LEFT) {
                     int selectedTile = mTileSelectorEditor.getSelectedTile();
                     if (selectedTile != -1) {
                         mTilemap.setTile(selectedTile, mHoveredRow, mHoveredCol);
                     }
-                } else if (mEditorState == EditorState.WAVE_EDITOR) {
-                    SDL_FPoint coords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
-                    mPath.addPoint(coords.x, coords.y);
+                }
+            } else if (mEditorState == EditorState.WAVE_EDITOR) {
+                if (mTilemap.isPathTile(selected.x, selected.y)) {
+                    mHoveredRow = selected.x;
+                    mHoveredCol = selected.y;
+                    if (mask == SDL_BUTTON_LEFT) {
+                        SDL_FPoint coords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
+                        mPath.addPoint(coords.x, coords.y);
+                    }
                 }
             }
         }
