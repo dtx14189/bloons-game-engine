@@ -2,6 +2,12 @@ module utility.tilemap;
 
 import bindbc.sdl;
 
+import std.json;
+import std.conv;
+import std.stdio : writeln, File;
+import std.file : write;
+import std.algorithm;
+
 import utility.resourcemanager;
 
 struct TileSet {
@@ -74,13 +80,12 @@ struct Tilemap {
     int[][] mTiles;
     string mTilesetFilepath; // Store the filepath
 
-    this(SDL_Renderer* renderer, TileSet tileSet, int[][] grid = null) {
-        import std.stdio;
+    this(SDL_Renderer* renderer, TileSet tileSet, string filepath = null) {
         writeln("Tilemap constructor - start");
         
         mRenderer = renderer;
         mRect = SDL_FRect(0, 0, 640, 480);
-        mNumTilesWidth = 16;
+        mNumTilesWidth = 12;
         mNumTilesHeight = 12;
         mTileSize = 40;
         mTilesetFilepath = tileSet.mFilepath;
@@ -89,16 +94,27 @@ struct Tilemap {
         mTileSet = tileSet;
         writeln("TileSet copied, has ", mTileSet.mRectTiles.length, " tiles");
         
-        // fill in all tiles with grid
+        // fill in all tiles with data
         writeln("Initializing tiles array...");
         mTiles = new int[][](mNumTilesHeight);
         for (int i = 0; i < mNumTilesHeight; ++i) {
             mTiles[i] = new int[](mNumTilesWidth);
-            for (int j = 0; j < mNumTilesWidth; ++j) {
-                if (grid == null) {
+        }
+
+        if (filepath !is null) {
+            auto myFile = File(filepath, "r");
+            auto jsonFileContents = myFile.byLine.joiner("\n");
+            auto jj = parseJSON(jsonFileContents);
+        
+            foreach (i, rowJson ; jj.array) {
+                foreach (j, cell ; rowJson.array) {
+                    mTiles[i][j] = cast(int)(cell.integer);
+                }
+            } 
+        } else {
+            for (int i = 0; i < mNumTilesHeight; ++i) {
+                for (int j = 0; j < mNumTilesWidth; ++j) {
                     mTiles[i][j] = -1;
-                } else {
-                    mTiles[i][j] = grid[i][j]; 
                 }
             }
         }
@@ -187,4 +203,25 @@ struct Tilemap {
     }
 
     int getTileSize() { return mTileSize; }
+
+    void save(int mapIdx) {
+        int[][] tilesCopy;
+        for (int i = 0; i < mTiles.length; ++i) {
+            tilesCopy ~= mTiles[i].dup;
+        }
+
+        // Default all untouched cells to 0 (grass)
+        for (int i = 0; i < tilesCopy.length; ++i) {
+            for (int j = 0; j < tilesCopy[0].length; ++j) {
+                if (tilesCopy[i][j] == -1) {
+                    tilesCopy[i][j] = 0;
+                }
+            }
+        }
+        
+        JSONValue j = JSONValue(tilesCopy);
+
+        string filepath = "./assets/jsons/map"~(mapIdx+1).to!string~"/tilemap.json";
+        write(filepath, j.toString);
+    }
 }

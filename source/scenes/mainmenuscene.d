@@ -28,7 +28,7 @@ class MainMenuScene : Scene {
 
         // Create menu buttons
         float centerX = 320;
-        float startY = 160;
+        float startY = 120;
         float buttonWidth = 200;
         float buttonHeight = 40;
         float spacing = 50;
@@ -37,8 +37,9 @@ class MainMenuScene : Scene {
         mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "MAP 1 - EASY", 0, -1);
         mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "MAP 2 - MEDIUM", 1, -1);
         mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "MAP 3 - HARD", 2, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3 + 20, buttonWidth, buttonHeight, "MAP EDITOR", -3, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 4 + 20, buttonWidth, buttonHeight, "QUIT", -2, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3, buttonWidth, buttonHeight, "MAP 4 - HARD", 3, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 4 + 20, buttonWidth, buttonHeight, "MAP EDITOR", -3, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 5 + 20, buttonWidth, buttonHeight, "QUIT", -2, -1);
     }
 
     override void handleInput(SDL_Event event) {
@@ -96,7 +97,7 @@ class MainMenuScene : Scene {
         
         // Draw title background
         SDL_SetRenderDrawColor(mRenderer, 255, 215, 0, SDL_ALPHA_OPAQUE); // Gold
-        SDL_FRect titleRect = SDL_FRect(220, 60, 200, 60);
+        SDL_FRect titleRect = SDL_FRect(220, 40, 200, 60);
         SDL_RenderFillRect(mRenderer, &titleRect);
 
         // Draw title border
@@ -105,7 +106,7 @@ class MainMenuScene : Scene {
         
         // Draw title text - "BLOONS" centered
         SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE); // Black text
-        TextRenderer.renderText(mRenderer, "BLOONS", 275, 80, 1.5);
+        TextRenderer.renderText(mRenderer, "BLOONS", 275, 60, 1.5);
 
         // Draw buttons
         drawButtons(mRenderer, mButtons);

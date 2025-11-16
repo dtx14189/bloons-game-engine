@@ -81,4 +81,8 @@ class WaveEditor : Editor {
     }
 
     Path getPath() { return mPath; }
+
+    void save(int mapIdx) {
+        mPath.save(mapIdx);
+    }
 }

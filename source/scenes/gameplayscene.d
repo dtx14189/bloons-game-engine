@@ -37,33 +37,17 @@ class GameplayScene : Scene {
         TileSet tileSet = TileSet("./assets/images/ground.bmp");
         writeln("Tileset created");
 
-        // parse json for tilemap
-        writeln("Parsing json to construct tilemap...");
-        int[][] grid;
-        foreach (rowJson ; j["tilemap"].array) {
-            int[] row;
-            foreach (cell ; rowJson.array) {
-                row ~= cast(int)(cell.integer);
-            }
-            grid ~= row;
-        }
-        writeln("Finished parsing json for tilemap");
-
         // Create tilemap
         writeln("Creating tilemap...");
-        mTilemap = Tilemap(mRenderer, tileSet, grid);
+        string tilemapFilepath = j["tilemap"].str;
+        mTilemap = Tilemap(mRenderer, tileSet, tilemapFilepath);
         writeln("Tilemap created successfully!");
 
-        // parse json for balloon path
-        writeln("Parsing json to construct balloon path");
-        Path path = new Path();
-        foreach (indices ; j["path"].array) {
-            int r = cast(int)(indices.array[0].integer);
-            int c = cast(int)(indices.array[1].integer);
-            SDL_FPoint coords = mTilemap.indicesToCoords(r, c);
-            path.addPoint(coords.x, coords.y);
-        }
-        writeln("Finished parsing json for balloon path");
+        // Create balloon path
+        writeln("Creating balloon path...");
+        string pathFilepath = j["path"].str;
+        Path path = new Path(pathFilepath);
+        writeln("Balloon path created succesfully");
 
         // add balloons with path
         makeBalloon(0, 0, 40, 40, path);
@@ -111,10 +95,6 @@ class GameplayScene : Scene {
 
     bool shouldReturnToMenu() {
         return mReturnToMenu;
-    }
-
-    void reset() {
-        mReturnToMenu = false;
     }
 
     // makes a balloon sprite with (x,y) position, width w, and height h

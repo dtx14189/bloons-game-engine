@@ -2,7 +2,10 @@ module scenes.leveleditorscene;
 
 import bindbc.sdl;
 
-import std.stdio;
+import std.stdio : writeln;
+import std.json;
+import std.file : write;
+import std.conv;
 
 import leveleditor.editor;
 import leveleditor.tileselectoreditor;
@@ -108,6 +111,10 @@ struct TilemapCanvas {
         mPath = path;
     }
 
+    void save(int mapIdx) {
+        mTilemap.save(mapIdx);
+    }
+
     private:
     bool inBounds(float x, float y) {
         return (mRect.x <= x && x < mRect.x + mRect.w 
@@ -169,6 +176,8 @@ class LevelEditorScene : Scene {
             if (tileSelectorEditor !is null) {
                 if (tileSelectorEditor.shouldGoToWaveEditor()) {
                     switchToWaveEditor();
+                } else if (tileSelectorEditor.shouldSaveMap()) {
+                    saveMap(tileSelectorEditor.getMapToSave());
                 }
             }
         } else if (mEditorState == EditorState.WAVE_EDITOR) {
@@ -201,6 +210,30 @@ class LevelEditorScene : Scene {
         mCurrentEditor = mTileSelectorEditor;
         setEditorState(EditorState.TILE_SELECTOR);
         writeln("Switched to tile selector editor");
+    }
+
+    void saveMap(int mapIdx) {
+        writeln("Saving map "~mapIdx.to!string);
+        // save tilemap
+        writeln("Saving tilemap...");
+        mTilemapCanvas.save(mapIdx);
+        writeln("Successfully saved tilemap");
+
+        // save wave information
+        writeln("Saving wave information...");
+        mWaveEditor.save(mapIdx);
+        writeln("Successfully saved wave information");
+
+        string directory = "./assets/jsons/map"~(mapIdx+1).to!string~"/";
+
+        JSONValue j;
+        j["tilemap"] = JSONValue(directory~"tilemap.json");
+        j["path"] = JSONValue(directory~"path.json");
+
+        write(directory~"level.json", j.toString);
+
+        mTileSelectorEditor.reset();
+        writeln("Succesfully saved map "~mapIdx.to!string);
     }
 
     bool shouldReturnToMenu() {

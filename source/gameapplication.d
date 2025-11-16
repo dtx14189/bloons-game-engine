@@ -25,7 +25,7 @@ struct GameApplication {
     SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
 
-    GameplayScene[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene
+    string[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene json file
     MainMenuScene mMenuScene;
     LevelEditorScene mLevelEditorScene;
 
@@ -64,7 +64,7 @@ struct GameApplication {
 
         foreach (sceneNumber, sceneFilepath ; j["scenes"].object) {
             int mapIdx = sceneNumber.to!int - 1;
-            mGameplayScenes[mapIdx] = new GameplayScene(mRenderer, sceneFilepath.str);
+            mGameplayScenes[mapIdx] = sceneFilepath.str;
         }
     }
 
@@ -141,8 +141,7 @@ struct GameApplication {
 
     void switchToGameplay() {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        mGameplayScenes[mSelectedMap].reset();
-        mCurrentScene = mGameplayScenes[mSelectedMap];
+        mCurrentScene = new GameplayScene(mRenderer, mGameplayScenes[mSelectedMap]);
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
     }

@@ -2,7 +2,11 @@ module scripts.balloon;
 
 import bindbc.sdl;
 
-import std.stdio;
+import std.stdio : writeln, File;
+import std.algorithm;
+import std.json;
+import std.conv;
+import std.file : write;
 
 import scripts.script;
 import utility.textrenderer;
@@ -14,7 +18,17 @@ import gameobject;
 class Path {
     Vec2f[] mPoints;
 
-    this() {} 
+    this(string filepath = null) {
+        if (filepath !is null) {
+            auto myFile = File(filepath, "r");
+            auto jsonFileContents = myFile.byLine.joiner("\n");
+            auto j = parseJSON(jsonFileContents);
+
+            foreach (coords ; j.array) {
+                addPoint(coords.array[0].floating, coords.array[1].floating);
+            }
+        }
+    } 
 
     void addPoint(float x, float y) {
         mPoints ~= Vec2f(x, y);
@@ -37,6 +51,18 @@ class Path {
                 SDL_RenderLine(renderer, mPoints[i-1].x, mPoints[i-1].y, mPoints[i].x, mPoints[i].y);
             }
         }
+    }
+
+    void save(int mapIdx) {
+        float[][] points;
+        for(int i = 0; i < mPoints.length; ++i) {
+            points ~= [mPoints[i].x, mPoints[i].y];
+        }
+
+        JSONValue j = JSONValue(points);
+        
+        string filepath = "./assets/jsons/map"~(mapIdx+1).to!string~"/path.json";
+        write(filepath, j.toString);
     }
 
     private:
