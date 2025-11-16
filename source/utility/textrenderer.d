@@ -1,6 +1,7 @@
-module textrenderer;
+module utility.textrenderer;
 
 import bindbc.sdl;
+
 import std.string;
 
 // Simple bitmap font renderer using SDL primitives

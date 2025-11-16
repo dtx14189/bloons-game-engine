@@ -1,4 +1,4 @@
-module scene;
+module scenes.scene;
 
 import bindbc.sdl;
 

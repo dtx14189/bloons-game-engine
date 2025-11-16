@@ -1,13 +1,13 @@
-module tileselectoreditor;
+module leveleditor.tileselectoreditor;
 
 import bindbc.sdl;
 
 import std.math;
 
-import editor;
-import tilemap;
-import gui;
-import textrenderer;
+import leveleditor.editor;
+import utility.gui;
+import utility.textrenderer;
+import utility.tilemap;
 
 class TileSelectorEditor : Editor {
     SDL_Renderer* mRenderer;

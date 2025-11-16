@@ -1,11 +1,11 @@
-module waveeditor;
+module leveleditor.waveeditor;
 
 import bindbc.sdl;
 
-import editor;
-import gui;
-import textrenderer;
+import leveleditor.editor;
 import scripts.balloon;
+import utility.gui;
+import utility.textrenderer;
 
 class WaveEditor : Editor {
     SDL_Renderer* mRenderer;

@@ -2,9 +2,10 @@ module component;
 
 import bindbc.sdl;
 
+import utility.resourcemanager;
+import utility.vec2;
+
 import gameobject;
-import resourcemanager;
-import vec2;
 
 enum ComponentType {TRANSFORM, TEXTURE}
 

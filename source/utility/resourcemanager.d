@@ -1,4 +1,4 @@
-module resourcemanager;
+module utility.resourcemanager;
 
 import bindbc.sdl;
 

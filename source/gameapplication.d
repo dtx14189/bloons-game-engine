@@ -9,10 +9,10 @@ import std.algorithm;
 import std.json;
 import std.conv;
 
-import scene;
-import mainmenuscene;
-import gameplayscene;
-import leveleditorscene;
+import scenes.scene;
+import scenes.mainmenuscene;
+import scenes.gameplayscene;
+import scenes.leveleditorscene;
 
 enum GameState {
     MAIN_MENU,

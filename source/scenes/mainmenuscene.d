@@ -1,12 +1,14 @@
-module mainmenuscene;
+module scenes.mainmenuscene;
 
 import bindbc.sdl;
-import scene;
-import textrenderer;
-import resourcemanager;
-import gui;
+
 import std.conv;
 import std.stdio;
+
+import scenes.scene;
+import utility.gui;
+import utility.resourcemanager;
+import utility.textrenderer;
 
 class MainMenuScene : Scene {
     Button[] mButtons;

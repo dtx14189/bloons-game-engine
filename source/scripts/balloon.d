@@ -5,10 +5,10 @@ import bindbc.sdl;
 import std.stdio;
 
 import scripts.script;
-import gameobject;
+import utility.textrenderer;
+import utility.vec2;
 import component;
-import vec2;
-import textrenderer;
+import gameobject;
 
 // a path is a sequence (list) of points
 class Path {

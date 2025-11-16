@@ -1,17 +1,17 @@
-module leveleditorscene;
+module scenes.leveleditorscene;
 
 import bindbc.sdl;
 
 import std.stdio;
 
-import gui;
-import editor;
-import tileselectoreditor;
-import waveeditor;
-import scene;
-import tilemap;
-import textrenderer;
+import leveleditor.editor;
+import leveleditor.tileselectoreditor;
+import leveleditor.waveeditor;
+import scenes.scene;
 import scripts.balloon;
+import utility.gui;
+import utility.textrenderer;
+import utility.tilemap;
 
 struct TilemapCanvas {
     // behaves differently depending on if in TileSelectorEditor or WaveEditor

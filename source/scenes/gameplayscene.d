@@ -1,18 +1,18 @@
-module gameplayscene;
+module scenes.gameplayscene;
 
 import bindbc.sdl;
 
 import std.algorithm;
 import std.json;
-
-import scene;
-import tilemap;
-import gui;
-import gameobject;
-import textrenderer;
 import std.stdio;
-import component;
+
+import scenes.scene;
 import scripts.balloon;
+import utility.gui;
+import utility.textrenderer;
+import utility.tilemap;
+import component;
+import gameobject;
 
 class GameplayScene : Scene {
     Tilemap mTilemap;

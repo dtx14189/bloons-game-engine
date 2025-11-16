@@ -1,8 +1,8 @@
-module gui;
+module utility.gui;
 
 import bindbc.sdl;
 
-import textrenderer;
+import utility.textrenderer;
 
 struct Button {
     SDL_FRect rect;

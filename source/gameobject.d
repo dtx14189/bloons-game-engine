@@ -4,9 +4,9 @@ import bindbc.sdl;
 
 import std.conv;
 
-import scene;
-import component;
+import scenes.scene;
 import scripts.script;
+import component;
 
 class GameObject {
     // Map of all game objects

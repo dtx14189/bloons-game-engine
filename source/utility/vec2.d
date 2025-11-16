@@ -1,5 +1,5 @@
 // Credit to Professor Mike Shah's Building Game Engines PSET 6 part0
-module vec2;
+module utility.vec2;
 
 import std.math;
 import std.stdio;

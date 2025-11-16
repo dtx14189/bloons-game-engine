@@ -1,7 +1,8 @@
-module tilemap;
+module utility.tilemap;
 
 import bindbc.sdl;
-import resourcemanager;
+
+import utility.resourcemanager;
 
 struct TileSet {
     SDL_FRect[] mRectTiles; // rectangle storing a specific tile at an index
