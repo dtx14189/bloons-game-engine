@@ -12,10 +12,12 @@ import std.conv;
 import scene;
 import mainmenuscene;
 import gameplayscene;
+import leveleditorscene;
 
 enum GameState {
     MAIN_MENU,
     GAMEPLAY,
+    LEVEL_EDITOR,
     QUIT
 }
 
@@ -25,6 +27,7 @@ struct GameApplication {
 
     GameplayScene[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene
     MainMenuScene mMenuScene;
+    LevelEditorScene mLevelEditorScene;
 
     Scene mCurrentScene;
     GameState mGameState;
@@ -43,6 +46,8 @@ struct GameApplication {
         // Start with main menu
         mMenuScene = new MainMenuScene(mRenderer);
         mCurrentScene = mMenuScene;
+
+        mLevelEditorScene = new LevelEditorScene(mRenderer, "temp");
         
         loadGameData(args[1]);
     }
@@ -88,12 +93,15 @@ struct GameApplication {
         // Check for scene transitions
         if (mGameState == GameState.MAIN_MENU) {
             MainMenuScene menuScene = cast(MainMenuScene)mCurrentScene;
-            if (menuScene !is null && menuScene.shouldStartGame()) {
-                mSelectedMap = menuScene.getSelectedMap();
-                switchToGameplay();
-            }
-            if (menuScene !is null && menuScene.shouldQuit()) {
-                mGameRunning = false;
+            if (menuScene !is null) {
+                if (menuScene.shouldStartGame()) {
+                    mSelectedMap = menuScene.getSelectedMap();
+                    switchToGameplay();
+                } else if (menuScene.shouldQuit()) {
+                    mGameRunning = false;
+                } else if (menuScene.shouldGoToLevelEditor()) {
+                    switchToLevelEditor();
+                }
             }
         } else if (mGameState == GameState.GAMEPLAY) {
             if (firstGameplayUpdate) {
@@ -104,6 +112,11 @@ struct GameApplication {
             if (gameScene !is null && gameScene.shouldReturnToMenu()) {
                 switchToMainMenu();
             }
+        } else if (mGameState == GameState.LEVEL_EDITOR) {
+            LevelEditorScene levelEditorScene = cast(LevelEditorScene)mCurrentScene;
+            if (levelEditorScene !is null && levelEditorScene.shouldReturnToMenu()) {
+                switchToMainMenu();
+            } 
         }
     }
 
@@ -120,21 +133,26 @@ struct GameApplication {
 
     void switchToMainMenu() {
         writeln("Switching to main menu");
-        mMenuScene.mStartGame = false;
+        mMenuScene.reset();
         mCurrentScene = mMenuScene;
         mGameState = GameState.MAIN_MENU;
-        
         writeln("Switched to main menu");
     }
 
     void switchToGameplay() {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        
-        writeln("Creating gameplay scene...");
-        mGameplayScenes[mSelectedMap].mReturnToMenu = false;
+        mGameplayScenes[mSelectedMap].reset();
         mCurrentScene = mGameplayScenes[mSelectedMap];
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
+    }
+
+    void switchToLevelEditor() {
+        writeln("Switching to level editor");
+        mLevelEditorScene.reset();
+        mCurrentScene = mLevelEditorScene;
+        mGameState = GameState.LEVEL_EDITOR;
+        writeln("Switched to level editor scene successfully!");
     }
 
     void advanceFrame() {

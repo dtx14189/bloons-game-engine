@@ -7,6 +7,7 @@ import std.json;
 
 import scene;
 import tilemap;
+import gui;
 import gameobject;
 import textrenderer;
 import std.stdio;
@@ -59,7 +60,7 @@ class GameplayScene : Scene {
         foreach (indices ; j["path"].array) {
             int r = cast(int)(indices.array[0].integer);
             int c = cast(int)(indices.array[1].integer);
-            SDL_FPoint coords = mTilemap.tilemapIndicesToCoords(r, c);
+            SDL_FPoint coords = mTilemap.indicesToCoords(r, c);
             path.addPoint(coords.x, coords.y);
         }
         writeln("Finished parsing json for balloon path");
@@ -105,22 +106,15 @@ class GameplayScene : Scene {
             go.render();
         }
 
-        // Draw ESC hint background
-        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-        SDL_FRect hintRect = SDL_FRect(10, 10, 140, 25);
-        SDL_RenderFillRect(mRenderer, &hintRect);
-        
-        // Draw hint border
-        SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        SDL_RenderRect(mRenderer, &hintRect);
-        
-        // Draw text "PRESS ESC"
-        SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        TextRenderer.renderText(mRenderer, "PRESS ESC", 18, 16, 0.8);
+        drawEsc(mRenderer);
     }
 
     bool shouldReturnToMenu() {
         return mReturnToMenu;
+    }
+
+    void reset() {
+        mReturnToMenu = false;
     }
 
     // makes a balloon sprite with (x,y) position, width w, and height h

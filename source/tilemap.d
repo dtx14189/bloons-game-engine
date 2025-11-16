@@ -13,7 +13,7 @@ struct TileSet {
         // Assuming a 4x4 tile in the tileset
         mRectTiles ~= SDL_FRect(0, 0, 4, 4);  // Tile 0: grass/empty
         mRectTiles ~= SDL_FRect(4, 0, 4, 4);  // Tile 1: path
-        mRectTiles ~= SDL_FRect(0, 4, 4, 4);  // Tile 2: special tile (for future use)
+        // mRectTiles ~= SDL_FRect(0, 4, 4, 4);  // Tile 2: special tile (for future use)
     }
 
     // renders the tile corresponding to tileIdx at position (x, y)
@@ -53,6 +53,12 @@ struct TileSet {
             }
         }
     }
+
+    int getNumTiles() { return cast(int)mRectTiles.length; }
+
+    bool isValidTile(int tileIdx) { 
+        return (0 <= tileIdx && tileIdx < mRectTiles.length);
+    }
 }
 
 struct Tilemap {
@@ -67,7 +73,7 @@ struct Tilemap {
     int[][] mTiles;
     string mTilesetFilepath; // Store the filepath
 
-    this(SDL_Renderer* renderer, TileSet tileSet, int[][] grid) {
+    this(SDL_Renderer* renderer, TileSet tileSet, int[][] grid = null) {
         import std.stdio;
         writeln("Tilemap constructor - start");
         
@@ -88,7 +94,11 @@ struct Tilemap {
         for (int i = 0; i < mNumTilesHeight; ++i) {
             mTiles[i] = new int[](mNumTilesWidth);
             for (int j = 0; j < mNumTilesWidth; ++j) {
-                mTiles[i][j] = grid[i][j]; 
+                if (grid == null) {
+                    mTiles[i][j] = -1;
+                } else {
+                    mTiles[i][j] = grid[i][j]; 
+                }
             }
         }
         writeln("Tiles array initialized");
@@ -133,7 +143,7 @@ struct Tilemap {
         for (int j = 0; j < mNumTilesWidth; ++j) {
             for (int i = 0; i < mNumTilesHeight; ++i) {
                 if (mTiles[i][j] == 1) {
-                    return tilemapIndicesToCoords(i, j);
+                    return indicesToCoords(i, j);
                 }
             }
         }
@@ -146,7 +156,7 @@ struct Tilemap {
         for (int j = mNumTilesWidth - 1; j >= 0; --j) {
             for (int i = 0; i < mNumTilesHeight; ++i) {
                 if (mTiles[i][j] == 1) {
-                    return tilemapIndicesToCoords(i, j);
+                    return indicesToCoords(i, j);
                 }
             }
         }
@@ -154,7 +164,26 @@ struct Tilemap {
     }
 
     // converts a pair of tilemap indices into (x,y) coords
-    SDL_FPoint tilemapIndicesToCoords(int i, int j) {
+    SDL_FPoint indicesToCoords(int i, int j) {
         return SDL_FPoint(j * mTileSize + mTileSize / 2, i * mTileSize + mTileSize / 2);
     }
+
+    // converts a pair of tilemap coords into (i,j) indices
+    // returns (-1, -1) if coords are out of bounds
+    SDL_Point coordsToIndices(float x, float y) {
+        if (x < mRect.x || x > mRect.x + mRect.w || y < mRect.y || y > mRect.y + mRect.h) {
+            return SDL_Point(-1, -1);
+        }
+        int i = cast(int)(y / mTileSize);
+        int j = cast(int)(x / mTileSize);
+        return SDL_Point(i, j);
+    }
+
+    void setTile(int tile, int row, int col) {
+        if (0 <= row && row < mNumTilesHeight && 0 <= col && col < mNumTilesWidth) {
+            mTiles[row][col] = tile;
+        }
+    }
+
+    int getTileSize() { return mTileSize; }
 }

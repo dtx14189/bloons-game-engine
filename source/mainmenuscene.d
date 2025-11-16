@@ -4,32 +4,15 @@ import bindbc.sdl;
 import scene;
 import textrenderer;
 import resourcemanager;
+import gui;
 import std.conv;
 import std.stdio;
-
-struct Button {
-    SDL_FRect rect;
-    string text;
-    bool isHovered;
-    int mapIndex; // -1 for non-map buttons
-
-    this(float x, float y, float w, float h, string txt, int mapIdx = -1) {
-        rect = SDL_FRect(x, y, w, h);
-        text = txt;
-        isHovered = false;
-        mapIndex = mapIdx;
-    }
-
-    bool contains(float x, float y) {
-        return x >= rect.x && x <= rect.x + rect.w &&
-               y >= rect.y && y <= rect.y + rect.h;
-    }
-}
 
 class MainMenuScene : Scene {
     Button[] mButtons;
     bool mStartGame;
     bool mQuit;
+    bool mGoToLevelEditor;
     int mSelectedMap;
     string mBackgroundImagePath;  // Path to background image
 
@@ -37,6 +20,7 @@ class MainMenuScene : Scene {
         super(renderer);
         mStartGame = false;
         mQuit = false;
+        mGoToLevelEditor = false;
         mSelectedMap = -1;
         mBackgroundImagePath = "./assets/images/menu_background.bmp";  // Set your background image path here
 
@@ -44,14 +28,15 @@ class MainMenuScene : Scene {
         float centerX = 320;
         float startY = 160;
         float buttonWidth = 200;
-        float buttonHeight = 50;
-        float spacing = 60;
+        float buttonHeight = 40;
+        float spacing = 50;
 
         // Title area is at top, buttons start at 160
-        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "MAP 1 - EASY", 0);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "MAP 2 - MEDIUM", 1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "MAP 3 - HARD", 2);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3 + 20, buttonWidth, buttonHeight, "QUIT", -2);
+        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "MAP 1 - EASY", 0, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "MAP 2 - MEDIUM", 1, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "MAP 3 - HARD", 2, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3 + 20, buttonWidth, buttonHeight, "MAP EDITOR", -3, -1);
+        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 4 + 20, buttonWidth, buttonHeight, "QUIT", -2, -1);
     }
 
     override void handleInput(SDL_Event event) {
@@ -78,6 +63,10 @@ class MainMenuScene : Scene {
                             // Quit button clicked
                             writeln("Quit selected!");
                             mQuit = true;
+                        } else if (button.mapIndex == -3) {
+                            // Level editor button clicked
+                            writeln("Level Editor seleceted!");
+                            mGoToLevelEditor = true;
                         }
                         break;
                     }
@@ -117,31 +106,20 @@ class MainMenuScene : Scene {
         TextRenderer.renderText(mRenderer, "BLOONS", 275, 80, 1.5);
 
         // Draw buttons
+        drawButtons(mRenderer, mButtons);
+
+        // Draw button text
         foreach (button; mButtons) {
-            // Button fill
-            if (button.isHovered) {
-                SDL_SetRenderDrawColor(mRenderer, 100, 200, 100, SDL_ALPHA_OPAQUE); // Green when hovered
-            } else {
-                SDL_SetRenderDrawColor(mRenderer, 50, 100, 200, SDL_ALPHA_OPAQUE); // Blue
-            }
-            SDL_RenderFillRect(mRenderer, &button.rect);
-
-            // Button border - thicker when hovered
-            SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-            SDL_RenderRect(mRenderer, &button.rect);
-            if (button.isHovered) {
-                SDL_FRect innerRect = SDL_FRect(button.rect.x + 2, button.rect.y + 2, 
-                                                 button.rect.w - 4, button.rect.h - 4);
-                SDL_RenderRect(mRenderer, &innerRect);
-            }
-
-            // Draw button text
             SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE); // White text
             float textX = button.rect.x + 15;
-            float textY = button.rect.y + 18;
+            float textY = button.rect.y + button.rect.h / 2 - 6;
+            if (button.mapIndex == -3) { // Level Editor button
+                textX = button.rect.x + 52;
+                textY = button.rect.y + button.rect.h / 2 - 6;
+            }
             if (button.mapIndex == -2) { // QUIT button
-                textX = button.rect.x + 76;  
-                textY = button.rect.y + 18;  
+                textX = button.rect.x + 80;  
+                textY = button.rect.y + button.rect.h / 2 - 6;  
             }
             TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
         }
@@ -159,7 +137,16 @@ class MainMenuScene : Scene {
         return mQuit;
     }
 
+    bool shouldGoToLevelEditor() {
+        return mGoToLevelEditor;
+    }
+
     int getSelectedMap() {
         return mSelectedMap;
+    }
+
+    void reset() {
+        mStartGame = false;
+        mGoToLevelEditor = false;
     }
 }

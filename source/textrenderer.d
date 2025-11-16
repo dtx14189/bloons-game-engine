@@ -391,7 +391,14 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 width = pixelSize * 3;
                 break;
-                
+
+            case '<' :
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);   
+                width = pixelSize * 2;
+                break; 
+            
             case ' ':
                 width = pixelSize * 2;
                 break;

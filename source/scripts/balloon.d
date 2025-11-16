@@ -1,12 +1,14 @@
 module scripts.balloon;
 
-import scripts.script;
+import bindbc.sdl;
 
 import std.stdio;
 
+import scripts.script;
 import gameobject;
 import component;
 import vec2;
+import textrenderer;
 
 // a path is a sequence (list) of points
 class Path {
@@ -24,6 +26,24 @@ class Path {
 
     bool reachedEnd(size_t mPathIndex) {
         return (mPathIndex >= mPoints.length);
+    }
+
+    void render(SDL_Renderer* renderer) {
+        if (mPoints.length >= 1) {
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+            drawPoint(renderer, mPoints[0]);
+            for (int i = 1; i < mPoints.length; ++i) {
+                drawPoint(renderer, mPoints[i]);
+                SDL_RenderLine(renderer, mPoints[i-1].x, mPoints[i-1].y, mPoints[i].x, mPoints[i].y);
+            }
+        }
+    }
+
+    private:
+    void drawPoint(SDL_Renderer* renderer, Vec2f point) {
+        float x = point.x - 4;
+        float y = point.y - 4;
+        TextRenderer.drawPixel(renderer, x, y, 8);
     }
 }
 
