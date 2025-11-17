@@ -7,6 +7,7 @@ import std.json;
 import std.file : write;
 import std.conv;
 import std.algorithm;
+import std.algorithm.mutation : reverse;
 
 import utility.gui;
 import utility.vec2;
@@ -25,10 +26,8 @@ struct Point {
 // a path is a sequence (list) of points
 class Path {
     Point[] mPoints;
-    bool mIsComplete;
 
     this(string filepath = null) {
-        mIsComplete = false;
         if (filepath !is null) {
             auto myFile = File(filepath, "r");
             auto jsonFileContents = myFile.byLine.joiner("\n");
@@ -40,12 +39,11 @@ class Path {
         }
     } 
 
-    void addWaypoint(float x, float y, bool isEndpoint) {
+    void addWaypoint(float x, float y) {
         if (Vec2f(x, y) == getEndLoc()) { // prohibit adding duplicate points
             return;
         }
         mPoints ~= Point(Vec2f(x, y), true);
-        mIsComplete = isEndpoint;
     }
 
     void addPoint(float x, float y) {
@@ -68,6 +66,21 @@ class Path {
             return Vec2f(-1, -1);
         }
         return mPoints[$ - 1].getLoc();
+    }
+
+    void removeWaypoint() {
+        removeBack();
+        while (!isEmpty() && !mPoints[$ - 1].isDraw()) { // clear out all non waypoints
+            removeBack();
+        }
+    }
+
+    void removeBack() {
+        if (!isEmpty()) {
+            int len = cast(int)mPoints.length;
+            mPoints.remove(len - 1);
+            mPoints.length = len - 1;
+        }
     }
 
     bool reachedEnd(size_t pathIndex) {
@@ -103,10 +116,6 @@ class Path {
 
     bool isEmpty() {
         return mPoints.length == 0;
-    }
-
-    bool isComplete() {
-        return mIsComplete;
     }
 
     private:

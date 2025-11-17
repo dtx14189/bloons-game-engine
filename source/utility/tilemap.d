@@ -235,19 +235,17 @@ struct Tilemap {
         write(filepath, j.toString);
     }
 
-    // uses BFS to find the shortest path of indices from (sourceR, sourceC) to (targetR, targetC)
+    // uses BFS to find the shortest path of indices from (sourceRow, sourceCol) to (targetRow, targetCol)
     // shortest path does not include source or target
-    SDL_Point[] findShortestPath(int sourceR, int sourceC, int targetR, int targetC) {
-        int[2][] dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-        
+    SDL_Point[] findShortestPath(int sourceRow, int sourceCol, int targetRow, int targetCol) {
         // -2 means unvisited, -1 means no parent
         int[] parent = new int[](mNumTilesHeight * mNumTilesWidth);
         for (int i = 0; i < parent.length; ++i) {
             parent[i] = -2;
         }
 
-        int source = index(sourceR, sourceC);
-        int target = index(targetR, targetC);
+        int source = index(sourceRow, sourceCol);
+        int target = index(targetRow, targetCol);
 
         DList!int q;
         q.insertBack(source);
@@ -261,23 +259,14 @@ struct Tilemap {
                 reachedTarget = true;
                 break;
             }
-            int curRow = getRow(cur);
-            int curCol = getCol(cur);
-            for (int i = 0; i < 4; ++i) {
-                int newRow = curRow + dirs[i][0]; 
-                int newCol = curCol + dirs[i][1];
-                int nei = index(newRow, newCol);
-                // check if tile is path
-                // Note: isPathTile already checks for out of bounds
-                if (!isPathTile(newRow, newCol)) {
-                    continue;
-                }
+            int[] neighbors = getPathNeighbors(cur);
+            foreach (neighbor ; neighbors) {
                 // check if visited
-                if (parent[nei] != -2) { 
+                if (parent[neighbor] != -2) {
                     continue;
                 }
-                parent[nei] = cur;
-                q.insertBack(nei);
+                parent[neighbor] = cur;
+                q.insertBack(neighbor);
             }
         }
         
@@ -295,8 +284,89 @@ struct Tilemap {
             return [];
         }
     }
+
+    // checks that all paths are connected, and have a tile on the left edge, and on the right edge
+    // uses BFS
+    bool isValid() {
+        // a component is a graph component (i.e. connected)
+        // -1 means no component, otherwise stores the id of the component
+        int[] component = new int[](mNumTilesHeight * mNumTilesWidth);
+        for (int i = 0; i < component.length; ++i) {
+            component[i] = -1;
+        }
+
+        int numComponents = 0;
+        for (int i = 0; i < component.length; ++i) {
+            int source = i;
+            int sourceRow = getRow(source);
+            int sourceCol = getCol(source);
+            if (component[i] == -1 && isPathTile(sourceRow, sourceCol)) {
+                DList! int q;
+                q.insertBack(source);
+                while (!q.empty) {
+                    int cur = q.front();
+                    q.removeFront();
+                    component[cur] = numComponents;
+                    int[] neighbors = getPathNeighbors(cur);
+                    foreach (neighbor ; neighbors) {
+                        // check if visited
+                        if (component[neighbor] != -1) {
+                            continue;
+                        }
+                        q.insertBack(neighbor);
+                    }
+                }
+                numComponents++; 
+            }
+        }
+        
+        for (int id = 0; id < numComponents; ++id) {
+            // checks validity of a componennt (or path)
+            // looking for a a tile on the left edge, and a tile on the right edge
+            bool leftEdge = false;
+            bool rightEdge = false;
+            for (int idx = 0; idx < component.length; ++idx) {
+                if (component[idx] == id) {
+                    int row = getRow(idx);
+                    int col = getCol(idx);
+                    if (isValidStartPos(row, col)) {
+                        leftEdge = true;
+                    }
+                    if (isValidEndPos(row, col)) {
+                        rightEdge = true;
+                    }
+                    if (leftEdge && rightEdge) {
+                        break;
+                    }
+                }
+            }
+            if (!leftEdge || !rightEdge) {
+                return false;
+            }
+        }
+
+        return true;
+    }
  
     private:
+    int[] getPathNeighbors(int cur) {
+        int[2][] dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        int curRow = getRow(cur);
+        int curCol = getCol(cur);
+        int[] neighbors;
+        for (int i = 0; i < 4; ++i) {
+            int newRow = curRow + dirs[i][0];
+            int newCol = curCol + dirs[i][1];
+            // check if tile is path
+            // Note: isPathTile already checks for out of bounds
+            if (!isPathTile(newRow, newCol)) {
+                continue;
+            }
+            neighbors ~= index(newRow, newCol);
+        }
+        return neighbors;
+    }
+
     int index(int r, int c) {
         return r * mNumTilesWidth + c;
     } 

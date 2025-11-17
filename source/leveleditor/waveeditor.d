@@ -7,6 +7,8 @@ import scripts.balloon;
 import utility.path;
 import utility.gui;
 import utility.textrenderer;
+import utility.tilemap;
+import utility.vec2;
 
 class WaveEditor : Editor {
     SDL_Renderer* mRenderer;
@@ -17,6 +19,8 @@ class WaveEditor : Editor {
     bool mReturnToTileSelectorEditor;
 
     Path mPath; // path the balloons take for the wave
+
+    Tilemap* mTilemap; // reference to current tilemap on canvas
 
     this(SDL_Renderer* renderer) {
         mRenderer = renderer;
@@ -30,7 +34,11 @@ class WaveEditor : Editor {
     }
 
     override void handleInput(SDL_Event event) {
-        if (event.type == SDL_EVENT_MOUSE_MOTION) {
+        if (event.type == SDL_EVENT_KEY_DOWN) { 
+            if (event.key.key == SDLK_BACKSPACE) { // backspace to delete the last point
+                mPath.removeWaypoint();
+            }
+        } else if (event.type == SDL_EVENT_MOUSE_MOTION) {
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
 
@@ -45,7 +53,7 @@ class WaveEditor : Editor {
                 foreach (ref button ; mButtons) {
                     if (button.contains(mouseX, mouseY)) {
                         // quit button clicked
-                        if (mPath.isComplete()) {
+                        if (isComplete()) {
                             mReturnToTileSelectorEditor = true;
                         }
                     }
@@ -85,7 +93,21 @@ class WaveEditor : Editor {
 
     Path getPath() { return mPath; }
 
+    void setTilemap(Tilemap* tilemap) { mTilemap = tilemap; } 
+
     void save(int mapIdx) {
         mPath.save(mapIdx);
+    }
+
+    private:
+    // checks if path is complete
+    bool isComplete() {
+        if (mPath.isEmpty()) {
+            return true;
+        }
+
+        Vec2f endLoc = mPath.getEndLoc();
+        SDL_Point endRowCol = mTilemap.coordsToIndices(endLoc.x, endLoc.y);
+        return mTilemap.isValidEndPos(endRowCol.x, endRowCol.y);
     }
 }

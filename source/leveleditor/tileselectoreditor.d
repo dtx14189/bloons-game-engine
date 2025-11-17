@@ -13,7 +13,8 @@ import utility.tilemap;
 class TileSelectorEditor : Editor {
     SDL_Renderer* mRenderer;
     SDL_FRect mRect;
-    
+
+    Tilemap* mTilemap; // reference to current tilemap on canvas
     TileSet mTileSet;
 
     int mTileSize;
@@ -124,7 +125,7 @@ class TileSelectorEditor : Editor {
 
                 foreach (ref button ; mButtons) {
                     if (button.contains(mouseX, mouseY)) {
-                        if (isTilemapValid()) {
+                        if (mTilemap.isValid()) {
                             if (button.waveIndex >= 0) { // Wave button clicked   
                                 mSelectedWave = button.waveIndex;
                             } else if (button.mapIndex >= 0) { // map save button clicked
@@ -193,6 +194,8 @@ class TileSelectorEditor : Editor {
     bool shouldSaveMap() { return mSaveMap != -1; }
     int getMapToSave() { return mSaveMap; }
 
+    void setTilemap(Tilemap* tilemap) { mTilemap = tilemap; }
+
     void reset() {
         mSelectedWave = -1;
         mSaveMap = -1;
@@ -203,10 +206,5 @@ class TileSelectorEditor : Editor {
     bool inBounds(float x, float y) {
         return (mRect.x <= x && x < mRect.x + mRect.w 
                 && mRect.y <= y && y < mRect.y + mRect.h);
-    }
-
-    bool isTilemapValid() {
-        // TODO
-        return true;
     }
 }

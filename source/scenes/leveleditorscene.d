@@ -143,12 +143,14 @@ struct TilemapCanvas {
         }
 
         SDL_FPoint hoveredCoords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
-        mPath.addWaypoint(hoveredCoords.x, hoveredCoords.y, mTilemap.isValidEndPos(mHoveredRow, mHoveredCol));
+        mPath.addWaypoint(hoveredCoords.x, hoveredCoords.y);
     }
 
     void save(int mapIdx) {
         mTilemap.save(mapIdx);
     }
+
+    Tilemap* getTilemap() { return &mTilemap; }
 
     private:
     bool inBounds(float x, float y) {
@@ -185,6 +187,10 @@ class LevelEditorScene : Scene {
         mTileSelectorEditor = new TileSelectorEditor(mRenderer, tileSet);
         mWaveEditor = new WaveEditor(mRenderer);
         mTilemapCanvas = TilemapCanvas(renderer, tileSet, mTileSelectorEditor);
+
+        mTileSelectorEditor.setTilemap(mTilemapCanvas.getTilemap());
+        mWaveEditor.setTilemap(mTilemapCanvas.getTilemap());
+        
 
         mCurrentEditor = mTileSelectorEditor;
     }

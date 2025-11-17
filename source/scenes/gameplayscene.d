@@ -91,7 +91,9 @@ class GameplayScene : Scene {
 
         // start wave of balloons with path
         mWaveIdx = 0;
-        mWaves ~= Wave(this, SDL_GetTicks(), 10, path);
+        if (!path.isEmpty()) {
+            mWaves ~= Wave(this, SDL_GetTicks(), 10, path);
+        }
     }
 
     override void handleInput(SDL_Event event) {
