@@ -12,6 +12,7 @@ import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
 import utility.vec2;
+import utility.path;
 import component;
 import gameobject;
 
@@ -37,7 +38,7 @@ class GameplayScene : Scene {
             mSpawned = 0;
             mInterval = 200;
 
-            Vec2f start = path.getStart();
+            Vec2f start = path.getStartLoc();
             mSpawnpoint = Vec2f(start.x - mScene.mTilemap.getTileSize(), start.y);
         }
 

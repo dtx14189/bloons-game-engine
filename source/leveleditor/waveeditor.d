@@ -4,6 +4,7 @@ import bindbc.sdl;
 
 import leveleditor.editor;
 import scripts.balloon;
+import utility.path;
 import utility.gui;
 import utility.textrenderer;
 

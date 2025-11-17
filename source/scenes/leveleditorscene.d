@@ -11,7 +11,8 @@ import leveleditor.editor;
 import leveleditor.tileselectoreditor;
 import leveleditor.waveeditor;
 import scenes.scene;
-import scripts.balloon;
+import utility.vec2;
+import utility.path;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
@@ -68,8 +69,26 @@ struct TilemapCanvas {
                     mHoveredRow = selected.x;
                     mHoveredCol = selected.y;
                     if (mask == SDL_BUTTON_LEFT) {
-                        SDL_FPoint coords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
-                        mPath.addPoint(coords.x, coords.y);
+                        // Find current last point's row and col
+                        Vec2f lastPointLoc = mPath.getEndLoc();
+                        if (lastPointLoc.x != -1 && lastPointLoc.y != -1) {
+                            SDL_Point lastPointRowCol = mTilemap.coordsToIndices(lastPointLoc.x, lastPointLoc.y);
+                            int lastPointRow = lastPointRowCol.x;
+                            int lastPointCol = lastPointRowCol.y;
+
+                            if (lastPointRow != mHoveredRow || lastPointCol != mHoveredCol) {
+                                // find shortestPath and append to mPath
+                                SDL_Point[] shortestPath = mTilemap.findShortestPath(lastPointRow, lastPointCol, mHoveredRow, mHoveredCol);
+                                for (int i = 0; i < shortestPath.length; ++i) {
+                                    SDL_Point point = shortestPath[i];
+                                    SDL_FPoint coords = mTilemap.indicesToCoords(point.x, point.y);
+                                    mPath.addPoint(coords.x, coords.y);
+                                }
+                            }  
+                        }
+
+                        SDL_FPoint hoveredCoords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
+                        mPath.addWaypoint(hoveredCoords.x, hoveredCoords.y);
                     }
                 }
             }

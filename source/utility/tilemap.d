@@ -7,6 +7,8 @@ import std.conv;
 import std.stdio : writeln, File;
 import std.file : write;
 import std.algorithm;
+import std.algorithm.mutation : reverse;
+import std.container : DList;
 
 import utility.resourcemanager;
 
@@ -223,5 +225,79 @@ struct Tilemap {
 
         string filepath = "./assets/jsons/map"~(mapIdx+1).to!string~"/tilemap.json";
         write(filepath, j.toString);
+    }
+
+    // uses BFS to find the shortest path of indices from (sourceR, sourceC) to (targetR, targetC)
+    // shortest path does not include source or target
+    SDL_Point[] findShortestPath(int sourceR, int sourceC, int targetR, int targetC) {
+        int[2][] dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        
+        // -2 means unvisited, -1 means no parent
+        int[] parent = new int[](mNumTilesHeight * mNumTilesWidth);
+        for (int i = 0; i < parent.length; ++i) {
+            parent[i] = -2;
+        }
+
+        int source = index(sourceR, sourceC);
+        int target = index(targetR, targetC);
+
+        DList!int q;
+        q.insertBack(source);
+        parent[source] = -1;
+        bool reachedTarget = false;
+        while (!q.empty) {
+            int cur = q.front();
+            q.removeFront();
+            // break if target is reached
+            if (cur == target) {
+                reachedTarget = true;
+                break;
+            }
+            int curRow = getRow(cur);
+            int curCol = getCol(cur);
+            for (int i = 0; i < 4; ++i) {
+                int newRow = curRow + dirs[i][0]; 
+                int newCol = curCol + dirs[i][1];
+                int nei = index(newRow, newCol);
+                // check if tile is path
+                // Note: isPathTile already checks for out of bounds
+                if (!isPathTile(newRow, newCol)) {
+                    continue;
+                }
+                // check if visited
+                if (parent[nei] != -2) { 
+                    continue;
+                }
+                parent[nei] = cur;
+                q.insertBack(nei);
+            }
+        }
+        
+        if (reachedTarget) {
+            SDL_Point[] shortestPath;
+            int cur = parent[target]; // start one before target
+            while (parent[cur] != -1) {
+                int curRow = getRow(cur);
+                int curCol = getCol(cur);
+                shortestPath ~= SDL_Point(curRow, curCol);
+                cur = parent[cur];
+            }
+            return shortestPath.reverse();
+        } else {
+            return [];
+        }
+    }
+ 
+    private:
+    int index(int r, int c) {
+        return r * mNumTilesWidth + c;
+    } 
+
+    int getRow(int idx) {
+        return idx / mNumTilesWidth;
+    }
+
+    int getCol(int idx) {
+        return idx % mNumTilesWidth;    
     }
 }
