@@ -8,6 +8,7 @@ import std.file : write;
 import std.conv;
 import std.algorithm;
 
+import utility.gui;
 import utility.vec2;
 import utility.textrenderer;
 
@@ -24,8 +25,10 @@ struct Point {
 // a path is a sequence (list) of points
 class Path {
     Point[] mPoints;
+    bool mIsComplete;
 
     this(string filepath = null) {
+        mIsComplete = false;
         if (filepath !is null) {
             auto myFile = File(filepath, "r");
             auto jsonFileContents = myFile.byLine.joiner("\n");
@@ -37,19 +40,23 @@ class Path {
         }
     } 
 
-    void addWaypoint(float x, float y) {
+    void addWaypoint(float x, float y, bool isEndpoint) {
+        if (Vec2f(x, y) == getEndLoc()) { // prohibit adding duplicate points
+            return;
+        }
         mPoints ~= Point(Vec2f(x, y), true);
+        mIsComplete = isEndpoint;
     }
 
     void addPoint(float x, float y) {
         mPoints ~= Point(Vec2f(x, y), false);
     }
 
-    Vec2f getPointLoc(size_t mPathIndex) {
-        if (mPathIndex < 0 || mPathIndex >= mPoints.length) {
+    Vec2f getPointLoc(size_t pathIndex) {
+        if (pathIndex < 0 || pathIndex >= mPoints.length) {
             return Vec2f(-1, -1);
         }
-        return mPoints[mPathIndex].getLoc();
+        return mPoints[pathIndex].getLoc();
     }
 
     Vec2f getStartLoc() {
@@ -57,22 +64,26 @@ class Path {
     }
 
     Vec2f getEndLoc() {
-        if (mPoints.length == 0) {
+        if (isEmpty()) {
             return Vec2f(-1, -1);
         }
         return mPoints[$ - 1].getLoc();
     }
 
-    bool reachedEnd(size_t mPathIndex) {
-        return (mPathIndex >= mPoints.length);
+    bool reachedEnd(size_t pathIndex) {
+        return (pathIndex >= mPoints.length);
     }
 
     void render(SDL_Renderer* renderer) {
-        if (mPoints.length >= 1) {
-            SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-            drawPoint(renderer, mPoints[0]);
+        if (!isEmpty()) {
+            drawPoint(renderer, mPoints[0], 0, 255, 0); // green
             for (int i = 1; i < mPoints.length; ++i) {
-                drawPoint(renderer, mPoints[i]);
+                if (i + 1 == mPoints.length) { // last point in path
+                    drawPoint(renderer, mPoints[i], 255, 0, 0); // red
+                } else {
+                    drawPoint(renderer, mPoints[i], 0, 0, 0);
+                }
+                SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
                 SDL_RenderLine(renderer, mPoints[i-1].getX(), mPoints[i-1].getY(), mPoints[i].getX(), mPoints[i].getY());
             }
         }
@@ -90,12 +101,20 @@ class Path {
         write(filepath, j.toString);
     }
 
+    bool isEmpty() {
+        return mPoints.length == 0;
+    }
+
+    bool isComplete() {
+        return mIsComplete;
+    }
+
     private:
-    void drawPoint(SDL_Renderer* renderer, Point point) {
+    void drawPoint(SDL_Renderer* renderer, Point point, ubyte r, ubyte g, ubyte b) {
         if (point.isDraw()) {
             float x = point.getX() - 4;
             float y = point.getY() - 4;
-            TextRenderer.drawPixel(renderer, x, y, 8);
+            drawFilledRect(renderer, x, y, 8, 8, r, g, b);
         }
     }
 }

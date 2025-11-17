@@ -182,6 +182,14 @@ struct Tilemap {
         return SDL_FPoint(640, 240); // default to middle right
     }
 
+    bool isValidStartPos(int row, int col) {
+        return col == 0;
+    }
+    
+    bool isValidEndPos(int row, int col) {
+        return col == mNumTilesWidth - 1;
+    }    
+
     // converts a pair of tilemap indices into (x,y) coords
     SDL_FPoint indicesToCoords(int i, int j) {
         return SDL_FPoint(j * mTileSize + mTileSize / 2, i * mTileSize + mTileSize / 2);

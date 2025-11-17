@@ -69,26 +69,10 @@ struct TilemapCanvas {
                     mHoveredRow = selected.x;
                     mHoveredCol = selected.y;
                     if (mask == SDL_BUTTON_LEFT) {
-                        // Find current last point's row and col
-                        Vec2f lastPointLoc = mPath.getEndLoc();
-                        if (lastPointLoc.x != -1 && lastPointLoc.y != -1) {
-                            SDL_Point lastPointRowCol = mTilemap.coordsToIndices(lastPointLoc.x, lastPointLoc.y);
-                            int lastPointRow = lastPointRowCol.x;
-                            int lastPointCol = lastPointRowCol.y;
-
-                            if (lastPointRow != mHoveredRow || lastPointCol != mHoveredCol) {
-                                // find shortestPath and append to mPath
-                                SDL_Point[] shortestPath = mTilemap.findShortestPath(lastPointRow, lastPointCol, mHoveredRow, mHoveredCol);
-                                for (int i = 0; i < shortestPath.length; ++i) {
-                                    SDL_Point point = shortestPath[i];
-                                    SDL_FPoint coords = mTilemap.indicesToCoords(point.x, point.y);
-                                    mPath.addPoint(coords.x, coords.y);
-                                }
-                            }  
+                        // If first point in path, make sure it's on the left side of tilemap
+                        if (!mPath.isEmpty() || mTilemap.isValidStartPos(mHoveredRow, mHoveredCol)) {
+                            buildPath();
                         }
-
-                        SDL_FPoint hoveredCoords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
-                        mPath.addWaypoint(hoveredCoords.x, hoveredCoords.y);
                     }
                 }
             }
@@ -134,6 +118,32 @@ struct TilemapCanvas {
 
     void setPath(Path path) {
         mPath = path;
+    }
+
+    void buildPath() {
+        // Find current last point's row and col
+        Vec2f lastPointLoc = mPath.getEndLoc();
+        if (lastPointLoc.x != -1 && lastPointLoc.y != -1) {
+            SDL_Point lastPointRowCol = mTilemap.coordsToIndices(lastPointLoc.x, lastPointLoc.y);
+            int lastPointRow = lastPointRowCol.x;
+            int lastPointCol = lastPointRowCol.y;
+
+            if (lastPointRow != mHoveredRow || lastPointCol != mHoveredCol) {
+                // find shortestPath and append to mPath
+                SDL_Point[] shortestPath = mTilemap.findShortestPath(lastPointRow, lastPointCol, mHoveredRow, mHoveredCol);
+                if (shortestPath.length == 0) { // if no path, then it's not connected
+                    return;
+                }
+                for (int i = 0; i < shortestPath.length; ++i) {
+                    SDL_Point point = shortestPath[i];
+                    SDL_FPoint coords = mTilemap.indicesToCoords(point.x, point.y);
+                    mPath.addPoint(coords.x, coords.y);
+                }
+            }  
+        }
+
+        SDL_FPoint hoveredCoords = mTilemap.indicesToCoords(mHoveredRow, mHoveredCol);
+        mPath.addWaypoint(hoveredCoords.x, hoveredCoords.y, mTilemap.isValidEndPos(mHoveredRow, mHoveredCol));
     }
 
     void save(int mapIdx) {

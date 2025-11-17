@@ -45,7 +45,9 @@ class WaveEditor : Editor {
                 foreach (ref button ; mButtons) {
                     if (button.contains(mouseX, mouseY)) {
                         // quit button clicked
-                        mReturnToTileSelectorEditor = true;
+                        if (mPath.isComplete()) {
+                            mReturnToTileSelectorEditor = true;
+                        }
                     }
                 }
             }

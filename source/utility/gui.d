@@ -59,6 +59,12 @@ void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h, int th
     SDL_RenderFillRect(renderer, &bottom);
 }
 
+void drawFilledRect(SDL_Renderer* renderer, float x, float y, float w, float h, ubyte r, ubyte g, ubyte b) {
+    SDL_FRect rect = SDL_FRect(x, y, w, h);
+    SDL_SetRenderDrawColor(renderer, r, g, b, SDL_ALPHA_OPAQUE);
+    SDL_RenderFillRect(renderer, &rect);
+}
+
 void drawEsc(SDL_Renderer* renderer) {
     // Draw ESC hint background
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
