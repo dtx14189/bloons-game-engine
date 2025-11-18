@@ -69,6 +69,7 @@ class GameObject {
     }
     
     size_t getId() { return mId; }
+    Scene getScene() { return mScene; }
 
     private:
     static size_t sGameObjectCount = 0;

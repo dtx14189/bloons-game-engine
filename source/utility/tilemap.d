@@ -213,6 +213,8 @@ class Tilemap {
     }
 
     int getTileSize() { return mTileSize; }
+    int getNumRows() { return mNumTilesHeight; }
+    int getNumCols() { return mNumTilesWidth; }
 
     void save(int mapIdx) {
         int[][] tilesCopy;

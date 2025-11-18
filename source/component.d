@@ -23,11 +23,10 @@ class TransformComponent : IComponent {
     Vec2f mPos;
 
     this(float x, float y, float w, float h) {
-        setX(x); 
-        setY(y);
         mRect.w = w;
         mRect.h = h;
-        mRect = SDL_FRect(x, y, w, h);
+        setX(x); 
+        setY(y);
     }
 
     override void update() { return; }
