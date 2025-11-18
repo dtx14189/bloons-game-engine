@@ -131,6 +131,19 @@ class TileSelectorEditor : Editor {
                             } else if (button.mapIndex >= 0) { // map save button clicked
                                 mSaveMap = button.mapIndex;
                             }
+                        } else {
+                            // TODO: popup error window
+                            // SDL_Window* invalidTilemapPopup = SDL_CreateWindow("Invalid Tilemap", 320, 240, SDL_WINDOW_POPUP_MENU);
+                            // import app;
+                            // SDL_SetWindowParent(invalidTilemapPopup, g.mApp.mWindow);
+                            // SDL_ShowWindow(invalidTilemapPopup);
+                            // SDL_Renderer* renderer = SDL_CreateRenderer(invalidTilemapPopup, null);
+                            // SDL_SetRenderDrawColor(renderer, 255, 0, 255, SDL_ALPHA_OPAQUE);
+                            // SDL_RenderClear(renderer);
+                            // SDL_RenderPresent(renderer);
+                            // SDL_Delay(5_000);
+                            // SDL_DestroyRenderer(renderer);
+                            // SDL_DestroyWindow(invalidTilemapPopup);
                         }
                     }
                 }

@@ -70,7 +70,7 @@ struct TileSet {
     }
 }
 
-struct Tilemap {
+class Tilemap {
     SDL_Renderer* mRenderer;
 
     SDL_FRect mRect; // rectangle that the tilemap fill
@@ -272,7 +272,7 @@ struct Tilemap {
         
         if (reachedTarget) {
             SDL_Point[] shortestPath;
-            int cur = parent[target]; // start one before target
+            int cur = target; // start at target
             while (parent[cur] != -1) {
                 int curRow = getRow(cur);
                 int curCol = getCol(cur);
@@ -281,7 +281,7 @@ struct Tilemap {
             }
             return shortestPath.reverse();
         } else {
-            return [];
+            return null;
         }
     }
 

@@ -71,6 +71,9 @@ class WaveEditor : Editor {
         SDL_SetRenderDrawColor(mRenderer, 80, 80, 80, SDL_ALPHA_OPAQUE);
         SDL_RenderFillRect(mRenderer, &mRect);
 
+        // Render path
+        mPath.render(mRenderer);
+
         // Draw buttons
         drawButtons(mRenderer, mButtons);
 

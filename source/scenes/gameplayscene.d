@@ -80,7 +80,7 @@ class GameplayScene : Scene {
         // Create tilemap
         writeln("Creating tilemap...");
         string tilemapFilepath = j["tilemap"].str;
-        mTilemap = Tilemap(mRenderer, tileSet, tilemapFilepath);
+        mTilemap = new Tilemap(mRenderer, tileSet, tilemapFilepath);
         writeln("Tilemap created successfully!");
 
         // Create balloon path
