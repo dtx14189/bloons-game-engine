@@ -15,17 +15,18 @@ class BalloonScript : IScript {
     Path mPath;
     size_t mPathIndex = 0;
 
-    const float mSpeed = 0.2; // hard coded for now
+    const float mSpeed = 0.1; // hard coded for now
 
     this(Path path) {
         mPath = path;
     }
 
     override void update() {
+        GameObject go = GameObject.getGameObject(mOwner); // Retrieve the GameObject owner
         if (mPath.reachedEnd(mPathIndex)) {
+            go.getScene().destroyBalloon(go);
             return;
         }
-        GameObject go = GameObject.getGameObject(mOwner); // Retrieve the GameObject owner
         auto transform = cast(TransformComponent)(go.getComponent!(ComponentType.TRANSFORM)());
 
         // find delta between current position and next point

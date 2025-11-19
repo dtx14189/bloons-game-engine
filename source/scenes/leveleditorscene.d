@@ -41,16 +41,16 @@ class LevelEditorScene : Scene {
         mReturnToMenu = false;
 
         // Create tileset
-        writeln("Creating tileset...");
-        TileSet tileSet = TileSet("./assets/images/ground.bmp");
-        writeln("Tileset created");
+        writeln("Creating ground tileset...");
+        TileSet groundTileSet = TileSet("./assets/jsons/tilesets/ground.json");
+        writeln("Ground tileset created");
 
         // Create tilemap
         writeln("Creating tilemap...");
-        Tilemap tilemap = new Tilemap(mRenderer, tileSet);
+        Tilemap tilemap = new Tilemap(mRenderer, groundTileSet);
         writeln("Tilemap created succesfully");
 
-        mTileSelectorEditor = new TileSelectorEditor(mRenderer, tileSet);
+        mTileSelectorEditor = new TileSelectorEditor(mRenderer, groundTileSet);
         mTileSelectorCanvas = new TileSelectorCanvas(mRenderer, tilemap, mTileSelectorEditor);
         mTileSelectorEditor.setTilemap(mTileSelectorCanvas.getTilemap());
 

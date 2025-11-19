@@ -14,15 +14,33 @@ import utility.resourcemanager;
 
 struct TileSet {
     SDL_FRect[] mRectTiles; // rectangle storing a specific tile at an index
-    string mFilepath;
+    string mBmpFilepath;
 
-    this(string filepath) {
-        mFilepath = filepath;
-        // hard coded for ./assets/images/ground.bmp
-        // Assuming a 4x4 tile in the tileset
-        mRectTiles ~= SDL_FRect(0, 0, 4, 4);  // Tile 0: grass/empty
-        mRectTiles ~= SDL_FRect(4, 0, 4, 4);  // Tile 1: path
-        // mRectTiles ~= SDL_FRect(0, 4, 4, 4);  // Tile 2: special tile (for future use)
+    this(string jsonFilepath) {
+        loadTileSetData(jsonFilepath);
+    }
+
+    void loadTileSetData(string jsonFilepath) {
+        auto myFile = File(jsonFilepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto jsn = parseJSON(jsonFileContents);
+
+        mBmpFilepath = jsn["filepath"].str;
+
+        int sheetWidth = cast(int) jsn["format"]["width"].integer;
+        int sheetHeight = cast(int) jsn["format"]["height"].integer;
+        int sheetTileWidth = cast(int) jsn["format"]["tileWidth"].integer;
+        int sheetTileHeight = cast(int) jsn["format"]["tileHeight"].integer;
+        int sheetRows = sheetHeight / sheetTileHeight;
+        int sheetCols = sheetWidth / sheetTileWidth;
+
+        for (int i = 0; i < sheetRows; ++i) {
+            for (int j = 0; j < sheetCols; ++j) {
+                float selectX = j * sheetTileWidth;
+                float selectY = i * sheetTileHeight;
+                mRectTiles ~= SDL_FRect(selectX, selectY, sheetTileWidth, sheetTileHeight);
+            }
+        }
     }
 
     // renders the tile corresponding to tileIdx at position (x, y)
@@ -41,11 +59,11 @@ struct TileSet {
         SDL_FRect selection = mRectTiles[tileIdx];
         SDL_FRect location = SDL_FRect(x, y, tileSize, tileSize);
         
-        SDL_Texture* tex = ResourceManager.getInstance().loadImageResource(renderer, mFilepath);
+        SDL_Texture* tex = ResourceManager.getInstance().loadImageResource(renderer, mBmpFilepath);
         if (tex is null) {
             static bool warned = false;
             if (!warned) {
-                writeln("ERROR: Failed to load texture from ", mFilepath);
+                writeln("ERROR: Failed to load texture from ", mBmpFilepath);
                 warned = true;
             }
             return;
@@ -80,7 +98,6 @@ class Tilemap {
 
     TileSet mTileSet; // set of available tiles
     int[][] mTiles;
-    string mTilesetFilepath; // Store the filepath
 
     this(SDL_Renderer* renderer, TileSet tileSet, string filepath = null) {
         writeln("Tilemap constructor - start");
@@ -90,7 +107,6 @@ class Tilemap {
         mNumTilesWidth = 12;
         mNumTilesHeight = 12;
         mTileSize = 40;
-        mTilesetFilepath = tileSet.mFilepath;
 
         // Copy the tileset
         mTileSet = tileSet;

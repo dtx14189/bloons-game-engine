@@ -36,7 +36,10 @@ class GameplayCanvas : TilemapCanvas {
             }
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
             if (event.button.button == SDL_BUTTON_LEFT) {
-                placeTower(cast(float)event.button.x, cast(float)event.button.y);
+                int selectedTile = mGameplayEditor.getSelectedTile();
+                if (selectedTile != -1) {
+                    placeTower(cast(float)event.button.x, cast(float)event.button.y);
+                }
             }
         }
     }

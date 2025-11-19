@@ -1,0 +1,9 @@
+{
+    "filepath" : "./assets/images/ground.bmp",
+    "format" : {
+        "width" : 8,
+        "height" : 4,
+        "tileWidth" : 4,
+        "tileHeight" : 4
+    }
+}

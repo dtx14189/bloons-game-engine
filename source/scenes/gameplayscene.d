@@ -21,42 +21,37 @@ import utility.path;
 import component;
 import gameobject;
 
-class GameplayScene : Scene {
-    // abstraction for a wave of ballons
-    struct Wave { 
-        GameplayScene mScene;
+// abstraction for a wave of ballons
+struct Wave { 
+    GameplayScene mScene;
 
-        long mStartTick;
-        int mBalloonCount; // total balloon count for the wave
-        int mSpawned; // balloons already spawned
-        long mInterval;
-        Vec2f mSpawnpoint;
-        Path mPath;
+    Path mPath;
+    int mBalloonCount; // total balloon count for the wave
+    float mGap; // gap (distance) between consecutive balloons
 
-        this(GameplayScene scene, long startTick, int count, Path path) {
-            mScene = scene;
-                
-            mStartTick = startTick;
-            mBalloonCount = count;
-            mPath = path;
+    this(GameplayScene scene, long startTick, int count, Path path) {
+        mScene = scene; 
 
-            mSpawned = 0;
-            mInterval = 200;
+        mPath = path;
+        Vec2f endLoc = path.getEndLoc();
+        mPath.addPoint(endLoc.x + 40, endLoc.y);
 
-            Vec2f start = path.getStartLoc();
-            mSpawnpoint = Vec2f(start.x - mScene.mGameplayCanvas.getTilemap().getTileSize(), start.y);
-        }
-
-        bool spawnBalloon(long curTick) {
-            long intervalsPassed  = (curTick - mStartTick) / mInterval;
-            if (intervalsPassed >= mSpawned) {
-                mScene.makeBalloon(mSpawnpoint.x, mSpawnpoint.y, 40, 40, mPath);
-                mSpawned += 1;
-            }
-            return (mSpawned == mBalloonCount);
-        }
+        mBalloonCount = count;
+        mGap = 30;
     }
 
+    void start() {
+        Vec2f start = mPath.getStartLoc();
+        float spawnX = start.x - 40;
+        float spawnY = start.y;
+        for (int i = 0; i < mBalloonCount; ++i) {
+            mScene.makeBalloon(spawnX, spawnY, 40, 40, mPath);
+            spawnX -= mGap;
+        }
+    }
+}
+
+class GameplayScene : Scene {
     GameplayEditor mGameplayEditor;
     GameplayCanvas mGameplayCanvas;
 
@@ -83,18 +78,23 @@ class GameplayScene : Scene {
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
 
-        // Create tileset
-        writeln("Creating tileset...");
-        TileSet tileSet = TileSet("./assets/images/ground.bmp");
-        writeln("Tileset created");
+        // Create ground tileset
+        writeln("Creating ground tileset...");
+        TileSet groundTileSet = TileSet("./assets/jsons/tilesets/ground.json");
+        writeln("Ground tileset created");
+
+        // Create towers tileset
+        writeln("Creating towers tileset...");
+        TileSet towersTileSet = TileSet("./assets/jsons/tilesets/towers.json");
+        writeln("Towers tileset created");
 
         // Create tilemap
         writeln("Creating tilemap...");
         string tilemapFilepath = j["tilemap"].str;
-        Tilemap tilemap = new Tilemap(mRenderer, tileSet, tilemapFilepath);
+        Tilemap tilemap = new Tilemap(mRenderer, groundTileSet, tilemapFilepath);
         writeln("Tilemap created successfully!");
 
-        mGameplayEditor = new GameplayEditor(mRenderer, tileSet);
+        mGameplayEditor = new GameplayEditor(mRenderer, towersTileSet);
         mGameplayCanvas = new GameplayCanvas(mRenderer, this, tilemap, mGameplayEditor);
 
         // setup GameObject lists
@@ -112,7 +112,7 @@ class GameplayScene : Scene {
         // start wave of balloons with path
         mWaveIdx = 0;
         if (!path.isEmpty()) {
-            mWaves ~= Wave(this, SDL_GetTicks(), 10, path);
+            mWaves ~= Wave(this, SDL_GetTicks(), 30, path);
         }
     }
 
@@ -128,11 +128,9 @@ class GameplayScene : Scene {
         mGameplayCanvas.handleInput(event);
     }
 
+    // Game logic will go here
     override void update() {
-        // Game logic will go here
-        if (mWaveIdx < mWaves.length && mWaves[mWaveIdx].spawnBalloon(SDL_GetTicks())) {
-            mWaveIdx += 1;
-        }
+        processCurrentWave();
 
         mGameplayEditor.update();
         mGameplayCanvas.update();
@@ -151,14 +149,16 @@ class GameplayScene : Scene {
             firstRender = false;
         }
         
-        // Render the tilemap & editor
+        // Render the canvas (tilemap)
         mGameplayCanvas.render();
-        mGameplayEditor.render();
-
+        
         // Render game objects
         foreach (ref go ; mGameObjects) {
             go.render();
         }
+
+        // Render the editor
+        mGameplayEditor.render();
 
         drawEsc(mRenderer);
     }
@@ -277,4 +277,11 @@ class GameplayScene : Scene {
             }
         }
     }
+
+    void processCurrentWave() {
+        if (mWaveIdx < mWaves.length) {
+            mWaves[mWaveIdx].start();
+            mWaveIdx += 1;
+        }
+    }       
 }

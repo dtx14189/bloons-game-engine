@@ -4,7 +4,7 @@ import bindbc.sdl;
 
 import std.conv;
 
-import scenes.scene;
+import scenes.gameplayscene;
 import scripts.script;
 import component;
 
@@ -20,12 +20,12 @@ class GameObject {
         assert(0, "GameObject "~id.to!string~" does not exist");
     }
 
-    Scene mScene;
+    GameplayScene mGameplayScene;
     IComponent[ComponentType] mComponents;
     IScript mScript;
 
-    this(Scene s) {
-        mScene = s;
+    this(GameplayScene s) {
+        mGameplayScene = s;
 
         // increment id and create mapping from id to GameObject
         sGameObjectCount += 1;
@@ -69,7 +69,7 @@ class GameObject {
     }
     
     size_t getId() { return mId; }
-    Scene getScene() { return mScene; }
+    GameplayScene getScene() { return mGameplayScene; }
 
     private:
     static size_t sGameObjectCount = 0;

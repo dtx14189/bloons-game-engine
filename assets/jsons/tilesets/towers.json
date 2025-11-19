@@ -1,0 +1,9 @@
+{
+    "filepath" : "./assets/images/tower_32x32.bmp",
+    "format" : {
+        "width" : 32,
+        "height" : 32,
+        "tileWidth" : 32,
+        "tileHeight" : 32
+    }
+}
