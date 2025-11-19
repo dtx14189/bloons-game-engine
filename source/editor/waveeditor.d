@@ -1,8 +1,8 @@
-module leveleditor.waveeditor;
+module editor.waveeditor;
 
 import bindbc.sdl;
 
-import leveleditor.editor;
+import editor.editor;
 import scripts.balloon;
 import utility.path;
 import utility.gui;

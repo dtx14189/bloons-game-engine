@@ -1,11 +1,11 @@
-module leveleditor.tileselectoreditor;
+module editor.tileselectoreditor;
 
 import bindbc.sdl;
 
 import std.math;
 import std.conv;
 
-import leveleditor.editor;
+import editor.editor;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;

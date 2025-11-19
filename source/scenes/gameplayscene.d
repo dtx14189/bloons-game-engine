@@ -7,6 +7,8 @@ import std.json;
 import std.math;
 import std.stdio;
 
+import canvas.gameplaycanvas;
+import editor.gameplayeditor;
 import scenes.scene;
 import scripts.balloon;
 import scripts.tower;
@@ -42,7 +44,7 @@ class GameplayScene : Scene {
             mInterval = 200;
 
             Vec2f start = path.getStartLoc();
-            mSpawnpoint = Vec2f(start.x - mScene.mTilemap.getTileSize(), start.y);
+            mSpawnpoint = Vec2f(start.x - mScene.mGameplayCanvas.getTilemap().getTileSize(), start.y);
         }
 
         bool spawnBalloon(long curTick) {
@@ -55,13 +57,14 @@ class GameplayScene : Scene {
         }
     }
 
-    Tilemap mTilemap;
+    GameplayEditor mGameplayEditor;
+    GameplayCanvas mGameplayCanvas;
+
     GameObject[] mGameObjects;
     GameObject[] mBalloons;
     GameObject[] mTowers;
     GameObject[] mBullets;
     GameObject[] mPendingRemoval;
-    bool[][] mTowerOccupied;
     bool mReturnToMenu;
 
     Wave[] mWaves;
@@ -88,15 +91,16 @@ class GameplayScene : Scene {
         // Create tilemap
         writeln("Creating tilemap...");
         string tilemapFilepath = j["tilemap"].str;
-        mTilemap = new Tilemap(mRenderer, tileSet, tilemapFilepath);
+        Tilemap tilemap = new Tilemap(mRenderer, tileSet, tilemapFilepath);
         writeln("Tilemap created successfully!");
+
+        mGameplayEditor = new GameplayEditor(mRenderer, tileSet);
+        mGameplayCanvas = new GameplayCanvas(mRenderer, this, tilemap, mGameplayEditor);
+
+        // setup GameObject lists
         mBalloons = [];
         mTowers = [];
         mPendingRemoval = [];
-        mTowerOccupied = new bool[][](mTilemap.getNumRows());
-        for (int row = 0; row < mTowerOccupied.length; ++row) {
-            mTowerOccupied[row] = new bool[](mTilemap.getNumCols());
-        }
         mBullets = [];
 
         // Create balloon path
@@ -118,11 +122,10 @@ class GameplayScene : Scene {
             if (event.key.key == SDLK_ESCAPE) {
                 mReturnToMenu = true;
             }
-        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-            if (event.button.button == SDL_BUTTON_LEFT) {
-                placeTower(cast(float)event.button.x, cast(float)event.button.y);
-            }
-        }
+        } 
+        
+        mGameplayEditor.handleInput(event);
+        mGameplayCanvas.handleInput(event);
     }
 
     override void update() {
@@ -130,6 +133,9 @@ class GameplayScene : Scene {
         if (mWaveIdx < mWaves.length && mWaves[mWaveIdx].spawnBalloon(SDL_GetTicks())) {
             mWaveIdx += 1;
         }
+
+        mGameplayEditor.update();
+        mGameplayCanvas.update();
 
         foreach (ref go ; mGameObjects) {
             go.update();
@@ -145,12 +151,9 @@ class GameplayScene : Scene {
             firstRender = false;
         }
         
-        // Render the tilemap
-        try {
-            mTilemap.render();
-        } catch (Exception e) {
-            writeln("ERROR rendering tilemap: ", e.msg);
-        }
+        // Render the tilemap & editor
+        mGameplayCanvas.render();
+        mGameplayEditor.render();
 
         // Render game objects
         foreach (ref go ; mGameObjects) {
@@ -178,22 +181,6 @@ class GameplayScene : Scene {
         tower.assignScript(new TowerScript(this));
         mTowers ~= tower;
         mGameObjects ~= tower;
-    }
-
-    void placeTower(float mouseX, float mouseY) {
-        if (mTilemap is null || mTowerOccupied.length == 0) {
-            return;
-        }
-        SDL_Point tileIdx = mTilemap.coordsToIndices(mouseX, mouseY);
-        int row = tileIdx.x;
-        int col = tileIdx.y;
-        if (!canPlaceTower(row, col)) {
-            return;
-        }
-        SDL_FPoint tileCenter = mTilemap.indicesToCoords(row, col);
-        float towerSize = mTilemap.getTileSize();
-        makeTower(tileCenter.x, tileCenter.y, towerSize, towerSize);
-        mTowerOccupied[row][col] = true;
     }
 
     GameObject getNearestBalloon(Vec2f position, float range) {
@@ -268,22 +255,6 @@ class GameplayScene : Scene {
         go.addComponent!(ComponentType.TRANSFORM)(new TransformComponent(x, y, w, h));
         go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(mRenderer, texturePath));
         return go;
-    }
-
-    bool canPlaceTower(int row, int col) {
-        if (mTowerOccupied.length == 0) {
-            return false;
-        }
-        if (row < 0 || row >= mTowerOccupied.length) {
-            return false;
-        }
-        if (col < 0 || col >= mTowerOccupied[0].length) {
-            return false;
-        }
-        if (mTilemap.isPathTile(row, col)) {
-            return false;
-        }
-        return !mTowerOccupied[row][col];
     }
 
     void queueRemoval(GameObject go) {

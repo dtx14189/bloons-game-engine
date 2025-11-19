@@ -1,4 +1,4 @@
-module leveleditor.editor;
+module editor.editor;
 
 import bindbc.sdl;
 

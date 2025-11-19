@@ -3,7 +3,7 @@ module canvas.tileselectorcanvas;
 import bindbc.sdl;
 
 import canvas.tilemapcanvas;
-import leveleditor.tileselectoreditor;
+import editor.tileselectoreditor;
 import utility.tilemap;
 
 class TileSelectorCanvas : TilemapCanvas {

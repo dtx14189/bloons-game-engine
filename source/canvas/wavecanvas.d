@@ -3,7 +3,7 @@ module canvas.wavecanvas;
 import bindbc.sdl;
 
 import canvas.tilemapcanvas;
-import leveleditor.waveeditor;
+import editor.waveeditor;
 import utility.tilemap;
 import utility.vec2;
 

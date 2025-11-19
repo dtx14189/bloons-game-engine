@@ -28,11 +28,11 @@ abstract class TilemapCanvas {
         mTilemap = tilemap;
     }
 
-    void handleInput(SDL_Event event) {}
+    abstract void handleInput(SDL_Event event) {}
 
-    void update() {}
+    abstract void update() {}
 
-    void render() {
+    abstract void render() {
         // Create a blank (white) canvas
         SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
         SDL_RenderFillRect(mRenderer, &mRect);
