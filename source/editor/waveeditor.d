@@ -11,9 +11,6 @@ import utility.tilemap;
 import utility.vec2;
 
 class WaveEditor : Editor {
-    SDL_Renderer* mRenderer;
-    SDL_FRect mRect;
-
     Button[] mButtons;
 
     bool mReturnToTileSelectorEditor;
@@ -23,8 +20,7 @@ class WaveEditor : Editor {
     Tilemap* mTilemap; // reference to current tilemap on canvas
 
     this(SDL_Renderer* renderer) {
-        mRenderer = renderer;
-        mRect = SDL_FRect(480, 0, 160, 480);
+        super(renderer);
         mReturnToTileSelectorEditor = false;
 
         // back arrow button (to go back to tile selector)

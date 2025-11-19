@@ -6,11 +6,10 @@ import editor.editor;
 import utility.tilemap;
 
 class GameplayEditor : Editor {
-    SDL_Renderer* mRenderer;
     TileSet mTileSet;
 
     this(SDL_Renderer* renderer, TileSet tileSet) {
-        mRenderer = renderer;
+        super(renderer);
         mTileSet = tileSet;
     }
 
@@ -23,6 +22,8 @@ class GameplayEditor : Editor {
     }
 
     override void render() {
-        
+        // Create a grey background
+        SDL_SetRenderDrawColor(mRenderer, 160, 160, 160, SDL_ALPHA_OPAQUE);
+        SDL_RenderFillRect(mRenderer, &mRect);
     }
 }

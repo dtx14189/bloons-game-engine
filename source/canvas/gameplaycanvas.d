@@ -23,19 +23,20 @@ class GameplayCanvas : TilemapCanvas {
     }
 
     override void handleInput(SDL_Event event) {
-        mHoveredRow = -1;
-        mHoveredCol = -1;
-        float mouseX, mouseY;
-        int mask = SDL_GetMouseState(&mouseX, &mouseY);
-        if (inBounds(mouseX, mouseY)) {
-            SDL_Point selected = mTilemap.coordsToIndices(mouseX, mouseY);
-            mHoveredRow = selected.x;
-            mHoveredCol = selected.y;
-
-            if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    placeTower(cast(float)event.button.x, cast(float)event.button.y);
-                }
+        if (event.type == SDL_EVENT_MOUSE_MOTION) {
+            mHoveredRow = -1;
+            mHoveredCol = -1;
+            
+            float mouseX = event.motion.x;
+            float mouseY = event.motion.y;
+            SDL_Point hovered = mTilemap.coordsToIndices(mouseX, mouseY);
+            if (inBounds(mouseX, mouseY) && canPlaceTower(hovered.x, hovered.y)) {
+                mHoveredRow = hovered.x;
+                mHoveredCol = hovered.y;
+            }
+        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
+            if (event.button.button == SDL_BUTTON_LEFT) {
+                placeTower(cast(float)event.button.x, cast(float)event.button.y);
             }
         }
     }
