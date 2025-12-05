@@ -23,27 +23,39 @@ struct Button {
         return x >= rect.x && x <= rect.x + rect.w &&
                y >= rect.y && y <= rect.y + rect.h;
     }
-}
 
-void drawButtons(SDL_Renderer* renderer, Button[] buttons) {
-    foreach (ref button; buttons) {
-        // Button fill
-        if (button.isHovered) {
+    void render(SDL_Renderer* renderer, float textScale) {
+        // Button Rect
+        if (isHovered) {
             SDL_SetRenderDrawColor(renderer, 100, 200, 100, SDL_ALPHA_OPAQUE); // Green when hovered
+            SDL_RenderFillRect(renderer, &rect);
+            drawRect(renderer, rect.x, rect.y, rect.w, rect.h, 4, 255, 255, 255); // thick border
         } else {
             SDL_SetRenderDrawColor(renderer, 50, 100, 200, SDL_ALPHA_OPAQUE); // Blue
+            SDL_RenderFillRect(renderer, &rect);
+            SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+            SDL_RenderRect(renderer, &rect);
         }
-        SDL_RenderFillRect(renderer, &button.rect);
 
-        // Button border - thicker when hovered
-        SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        SDL_RenderRect(renderer, &button.rect);
-        if (button.isHovered) {
-            SDL_FRect innerRect = SDL_FRect(button.rect.x + 2, button.rect.y + 2, 
-                                                button.rect.w - 4, button.rect.h - 4);
-            SDL_RenderRect(renderer, &innerRect);
+        // Text
+        float textX = rect.x + rect.w / 2 - getTextWidth(textScale) / 2;
+        float textY = rect.y + rect.h / 2 - getTextHeight(textScale) / 2;
+        TextRenderer.renderText(renderer, text, textX, textY, textScale);
+    }
+
+    private:
+    float getTextWidth(float scale) {
+        float width = 0;
+        foreach (char c; text) {
+            width += TextRenderer.getCharWidth(c, scale);
+            width += 2 * scale; // spacing between characters
         }
-    } 
+        return width - 2 * scale;
+    }
+
+    float getTextHeight(float scale) {
+        return TextRenderer.getCharHeight('A', scale);
+    }
 }
 
 void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h, int thickness, ubyte r, ubyte g, ubyte b) {

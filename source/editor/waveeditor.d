@@ -71,14 +71,8 @@ class WaveEditor : Editor {
         mPath.render(mRenderer);
 
         // Draw buttons
-        drawButtons(mRenderer, mButtons);
-
-        // Draw button text
-        foreach (ref button ; mButtons) {
-            SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE); // White text
-            float textX = button.rect.x + 4;
-            float textY = button.rect.y + button.rect.h / 2 - 6;
-            TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0); 
+        foreach (ref button; mButtons) {
+            button.render(mRenderer, 1.0);
         }
     }
 

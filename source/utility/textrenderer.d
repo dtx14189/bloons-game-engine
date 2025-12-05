@@ -19,11 +19,8 @@ struct TextRenderer {
     
     static float drawChar(SDL_Renderer* renderer, char c, float x, float y, float scale) {
         float pixelSize = 2 * scale;
-        float width = 0;
-        
         switch (c) {
             case 'A':
-                // A shape
                 drawPixel(renderer, x + pixelSize, y, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y, pixelSize);
                 drawPixel(renderer, x, y + pixelSize, pixelSize);
@@ -36,7 +33,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'B':
@@ -53,7 +49,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'C':
@@ -64,7 +59,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case 'D':
@@ -80,7 +74,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'E':
@@ -94,7 +87,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case 'F':
@@ -106,7 +98,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case 'G':
@@ -120,7 +111,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'H':
@@ -136,7 +126,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'I':
@@ -149,7 +138,17 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
+                break;
+
+            case 'J':
+                drawPixel(renderer, x, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 break;
                 
             case 'K':
@@ -163,7 +162,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'L':
@@ -174,7 +172,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case 'M':
@@ -191,7 +188,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*4, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*4, y + pixelSize*4, pixelSize);
-                width = pixelSize * 5;
                 break;
                 
             case 'N':
@@ -207,7 +203,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'O':
@@ -221,7 +216,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'P':
@@ -235,7 +229,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'Q':
@@ -251,7 +244,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*4, y + pixelSize*4, pixelSize);
-                width = pixelSize * 5;
                 break;
                 
             case 'R':
@@ -267,7 +259,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'S':
@@ -279,7 +270,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'T':
@@ -290,7 +280,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case 'U':
@@ -304,7 +293,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case 'V':
@@ -317,7 +305,6 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 5;
                 break;
                 
             case 'W':
@@ -332,22 +319,58 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*4, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 5;
                 break;
-                
-            case 'Y':
+
+            case 'X':
                 drawPixel(renderer, x, y, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y, pixelSize);
-                drawPixel(renderer, x, y + pixelSize, pixelSize);
-                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
-                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
+                drawPixel(renderer, x, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
                 break;
                 
+            case 'Y':
+                drawPixel(renderer, x, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                break;
+
+            case 'Z':
+                drawPixel(renderer, x, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
+                break;
+
+            case '0':
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
+
             case '1':
                 drawPixel(renderer, x + pixelSize, y, pixelSize);
                 drawPixel(renderer, x, y + pixelSize, pixelSize);
@@ -357,7 +380,6 @@ struct TextRenderer {
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
                 
             case '2':
@@ -371,10 +393,10 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
                 break;
                 
             case '3':
+                drawPixel(renderer, x, y, pixelSize);
                 drawPixel(renderer, x + pixelSize, y, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y, pixelSize);
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
@@ -383,7 +405,7 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
+                drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 break;
 
             case '4':
@@ -397,25 +419,83 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 4;
+                break;
+
+            case '5':
+                drawPixel(renderer, x, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
+
+            case '6':
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
+
+            case '7':
+                drawPixel(renderer, x, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                break;
+
+            case '8':
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
+
+            case '9':
+                drawPixel(renderer, x + pixelSize, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
                 break;
 
             case '-':
                 drawPixel(renderer, x, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
-                width = pixelSize * 3;
                 break;
 
             case '<' :
                 drawPixel(renderer, x, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);   
-                width = pixelSize * 2;
                 break; 
             
             case ' ':
-                width = pixelSize * 2;
                 break;
                 
             default:
@@ -426,11 +506,100 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x, y + pixelSize*4, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
-                width = pixelSize * 3;
                 break;
         }
-        
-        return width;
+        return getCharWidth(c, scale);
+    }
+
+    static float getCharWidth(char c, float scale) {
+        float pixelSize = 2 * scale;
+        switch (c) {
+            case 'A':
+                return pixelSize * 4;
+            case 'B':
+                return pixelSize * 4;
+            case 'C':
+                return pixelSize * 3;
+            case 'D':
+                return pixelSize * 4;
+            case 'E':
+                return pixelSize * 3;
+            case 'F':
+                return pixelSize * 3;
+            case 'G':
+                return pixelSize * 4;
+            case 'H':
+                return pixelSize * 4;
+            case 'I':
+                return pixelSize * 3;
+            case 'J':
+                return pixelSize * 3;
+            case 'K':
+                return pixelSize * 4;
+            case 'L':
+                return pixelSize * 3;
+            case 'M':
+                return pixelSize * 5;
+            case 'N':
+                return pixelSize * 4;
+            case 'O':
+                return pixelSize * 4;
+            case 'P':
+                return pixelSize * 4;
+            case 'Q':
+                return pixelSize * 5;
+            case 'R':
+                return pixelSize * 4;
+            case 'S':
+                return pixelSize * 4;
+            case 'T':
+                return pixelSize * 3;
+            case 'U':
+                return pixelSize * 4;
+            case 'V':
+                return pixelSize * 5;
+            case 'W':
+                return pixelSize * 5;
+            case 'X':
+                return pixelSize * 4;
+            case 'Y':
+                return pixelSize * 3;
+            case 'Z':
+                return pixelSize * 4;
+            case '0':
+                return pixelSize * 4;
+            case '1':
+                return pixelSize * 3;
+            case '2':
+                return pixelSize * 4;
+            case '3':
+                return pixelSize * 4;
+            case '4':
+                return pixelSize * 4;
+            case '5':
+                return pixelSize * 4;
+            case '6':
+                return pixelSize * 4;
+            case '7':
+                return pixelSize * 3;
+            case '8':
+                return pixelSize * 4;
+            case '9':
+                return pixelSize * 4;
+            case '-':
+                return pixelSize * 3;
+            case '<':
+                return pixelSize * 2;
+            case ' ':
+                return pixelSize * 2;
+            default:
+                // Unknown character
+                return pixelSize * 3;
+        }
+    }
+
+    static float getCharHeight(char c, float scale) {
+        return 10.0 * scale;
     }
     
     static void drawPixel(SDL_Renderer* renderer, float x, float y, float size) {

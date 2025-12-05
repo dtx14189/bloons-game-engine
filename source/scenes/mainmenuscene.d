@@ -109,22 +109,8 @@ class MainMenuScene : Scene {
         TextRenderer.renderText(mRenderer, "BLOONS", 275, 60, 1.5);
 
         // Draw buttons
-        drawButtons(mRenderer, mButtons);
-
-        // Draw button text
-        foreach (button; mButtons) {
-            SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE); // White text
-            float textX = button.rect.x + 15;
-            float textY = button.rect.y + button.rect.h / 2 - 6;
-            if (button.mapIndex == -3) { // Level Editor button
-                textX = button.rect.x + 52;
-                textY = button.rect.y + button.rect.h / 2 - 6;
-            }
-            if (button.mapIndex == -2) { // QUIT button
-                textX = button.rect.x + 80;  
-                textY = button.rect.y + button.rect.h / 2 - 6;  
-            }
-            TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
+        foreach (ref button; mButtons) {
+            button.render(mRenderer, 1.0);
         }
 
         // Draw instruction at bottom

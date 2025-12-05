@@ -102,21 +102,9 @@ class TileSelectorEditor : Editor {
         mPalette.render();
 
         // Draw buttons
-        drawButtons(mRenderer, mButtons);
-
-        // Draw button text
-        SDL_SetRenderDrawColor(mRenderer, 255, 255, 255, SDL_ALPHA_OPAQUE); // White text
         foreach (ref button; mButtons) {
-            if (button.waveIndex >= 0) {
-                float textX = button.rect.x + 28;
-                float textY = button.rect.y + button.rect.h / 2 - 6;
-                TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
-            } else if (button.mapIndex >= 0) {
-                float textX = button.rect.x + 6;
-                float textY = button.rect.y + button.rect.h / 2 - 6;
-                TextRenderer.renderText(mRenderer, button.text, textX, textY, 1.0);
-            }
-        } 
+            button.render(mRenderer, 1.0);
+        }
 
         // Draw text 'SAVE'
         TextRenderer.renderText(mRenderer, "SAVE", mRect.x + 10, mRect.y + mRect.h - 21);  
