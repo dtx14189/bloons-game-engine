@@ -5,7 +5,7 @@
 
 ## Compilation Instructions
 
-*Please edit if there are any special build instructions beyond running `dub`*
+*Please use "dub run -- game.json" to start the game*
 
 ## Add any additional notes here
 
