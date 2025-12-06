@@ -109,8 +109,7 @@ class GameplayScene : Scene {
         int numWaves = cast(int) j["numWaves"].integer;
         for (int waveNo = 1; waveNo <= numWaves; ++waveNo) {
             string waveFilepath = j["waves"][waveNo.to!string].str;
-            loadWaveData(waveFilepath);
-            
+            loadWaveData(waveFilepath);  
         }
     }
 
@@ -185,7 +184,7 @@ class GameplayScene : Scene {
     // makes a balloon sprite with (x,y) position, width w, and height h
     // Note: this (x,y) position refers to the center of the sprite
     void makeBalloon(float x, float y, float w, float h, Path path) {
-        GameObject sprite = makeSprite("balloon", "./assets/images/balloon.bmp", x, y, w, h);
+        GameObject sprite = makeSprite("balloon", "./assets/images/blue_balloon_20x20.bmp", x, y, w, h);
         sprite.assignScript(new BalloonScript(path));
         mBalloons ~= sprite;
         mGameObjects ~= sprite;

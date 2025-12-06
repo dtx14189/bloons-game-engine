@@ -43,7 +43,8 @@ class TileSelectorEditor : Editor {
         createSaveButtons();
 
         // Create 'add wave' button
-        mButtons ~= Button(ButtonType.ADD_WAVE, mRect.x + 110,  mRect.y + mRect.h / 2 - 22, 18, 18, "+");
+        float addWaveX = mRect.x + mRect.w / 2 + getTextWidth("WAVES", 1.0) / 2 + 5;
+        mButtons ~= Button(ButtonType.ADD, addWaveX, mRect.y + mRect.h / 2 - 22, 18, 18, "+");
     }
 
     void createSaveButtons() {
@@ -85,7 +86,7 @@ class TileSelectorEditor : Editor {
                             }
                         } 
                         switch (button.mType) {
-                            case ButtonType.ADD_WAVE:
+                            case ButtonType.ADD:
                                 addWaveButton();
                                 break;
                             default:
@@ -138,7 +139,7 @@ class TileSelectorEditor : Editor {
         float y = startY + row * (size + spacing);
 
         mButtons ~= Button(ButtonType.WAVE, x, y, size, size, mNumWaves.to!string, mNumWaves);
-        writeln("Succesfully Added button for wave ", mNumWaves);
+        writeln("Succesfully added button for wave ", mNumWaves);
     }
 
     int getSelectedTile() { return mPalette.getSelectedTile(); }

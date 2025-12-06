@@ -4,14 +4,14 @@ import bindbc.sdl;
 
 import utility.textrenderer;
 
-enum ButtonType { MAP, WAVE, LEVEL_EDITOR, ADD_WAVE, EXIT }
+enum ButtonType { MAP, WAVE, SEGMENT, LEVEL_EDITOR, ADD, INCREMENT, DECREMENT, EXIT }
 
 struct Button {
     ButtonType mType;
     SDL_FRect mRect;
     string mText;
     bool mIsHovered;
-    int mNum; // used for map number or wave number depending on buttonType
+    int mNum; // meaning depends on buttonType
 
     this(ButtonType type, float x, float y, float w, float h, string text, int num = -1) {
         mType = type;

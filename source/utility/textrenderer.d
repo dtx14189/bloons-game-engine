@@ -451,8 +451,9 @@ struct TextRenderer {
                 drawPixel(renderer, x, y, pixelSize);
                 drawPixel(renderer, x + pixelSize, y, pixelSize);
                 drawPixel(renderer, x + pixelSize*2, y, pixelSize);
-                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
-                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*4, pixelSize);
                 break;
@@ -483,6 +484,18 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
                 break;
 
+            case '+':
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*4, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
+
             case '-':
                 drawPixel(renderer, x, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
@@ -495,16 +508,26 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);   
                 break; 
 
-            case '+':
-                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
-                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
-                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+            case '>':
+                drawPixel(renderer, x, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*3, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
-                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
-                drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
+                break;
+
+            case '^':
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize*4, y + pixelSize*2, pixelSize);
-                drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
+                break;
+            
+            case 'v':
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*4, y + pixelSize*2, pixelSize);
                 break;
             
             case ' ':
@@ -593,16 +616,22 @@ struct TextRenderer {
             case '6':
                 return pixelSize * 4;
             case '7':
-                return pixelSize * 3;
+                return pixelSize * 4;
             case '8':
                 return pixelSize * 4;
             case '9':
                 return pixelSize * 4;
+            case '+':
+                return pixelSize * 5;
             case '-':
                 return pixelSize * 3;
             case '<':
                 return pixelSize * 2;
-            case '+':
+            case '>':
+                return pixelSize * 2;
+            case '^':
+                return pixelSize * 5;
+            case 'v':
                 return pixelSize * 5;
             case ' ':
                 return pixelSize * 2;
