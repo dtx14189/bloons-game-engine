@@ -1,4 +1,4 @@
-module scripts.balloon;
+module scripts.balloons.balloon;
 
 import bindbc.sdl;
 
@@ -10,18 +10,21 @@ import utility.path;
 import component;
 import gameobject;
 
-class BalloonScript : IScript {
+abstract class BalloonScript : IScript {
     // the route a balloon travels: a sequence of points
     Path mPath;
-    size_t mPathIndex = 0;
+    size_t mPathIndex;
 
-    const float mSpeed = 0.1; // hard coded for now
+    float mSpeed; 
 
     this(Path path) {
         mPath = path;
+        mPathIndex = 0;
+
+        mSpeed = 0.0;
     }
 
-    override void update() {
+    override abstract void update() {
         GameObject go = GameObject.getGameObject(mOwner); // Retrieve the GameObject owner
         if (mPath.reachedEnd(mPathIndex)) {
             go.getScene().destroyBalloon(go);
@@ -43,5 +46,23 @@ class BalloonScript : IScript {
             writeln("Id: ", mOwner, ", point ", mPathIndex, " reacehd");
             mPathIndex++;
         }
+
+        if (!go.isAlive) {
+            popped();
+        }        
+    }
+
+    // logic for when the balloon is hit by a bullet
+    abstract void popped() {}
+
+    void switchColor(string newColor) {
+        GameObject go = GameObject.getGameObject(mOwner);
+        SDL_Renderer* renderer = go.getScene().mRenderer;
+        string texturePath = go.getScene().mColorMap[newColor];
+        go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(renderer, texturePath));
+
+        BalloonScript newScript = go.getScene().mBalloonScriptMap[newColor](mPath);
+        newScript.mPathIndex = mPathIndex;
+        go.assignScript(newScript);
     }
 }

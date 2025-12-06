@@ -23,6 +23,7 @@ class GameObject {
     GameplayScene mGameplayScene;
     IComponent[ComponentType] mComponents;
     IScript mScript;
+    bool mIsAlive;
 
     this(GameplayScene s) {
         mGameplayScene = s;
@@ -31,6 +32,8 @@ class GameObject {
         sGameObjectCount += 1;
         mId = sGameObjectCount;
         sGameObjects[mId] = this;
+
+        mIsAlive = true;
     }
 
     void handleInput(SDL_Event event) {
@@ -70,6 +73,11 @@ class GameObject {
     
     size_t getId() { return mId; }
     GameplayScene getScene() { return mGameplayScene; }
+
+    void setAliveState(bool isAlive) {
+        mIsAlive = isAlive;
+    }
+    bool isAlive() { return mIsAlive; }
 
     private:
     static size_t sGameObjectCount = 0;

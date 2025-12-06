@@ -9,7 +9,7 @@ import std.stdio : writeln;
 import std.math;
 
 import editor.editor;
-import scripts.balloon;
+import scripts.balloons.balloon;
 import utility.path;
 import utility.gui;
 import utility.resourcemanager;
@@ -36,7 +36,7 @@ struct Segment {
         SDL_Texture* balloonTexture = ResourceManager.getInstance().loadImageResource(renderer, colorMap[mColor]);
         SDL_RenderTexture(renderer, balloonTexture, null, &balloonRect);
 
-         float scale = 4.0;
+        float scale = 4.0;
 
         // render tens digit of count
         int tensDigit = mCount / 10;
@@ -79,9 +79,10 @@ class WaveEditor : Editor {
         mPath = new Path();
 
         mSelectedSegment = -1;
+        mColorMap["red"] = "./assets/images/red_balloon_20x20.bmp";
         mColorMap["blue"] = "./assets/images/blue_balloon_20x20.bmp";
         mColorMap["green"] = "./assets/images/green_balloon_20x20.bmp";
-        mColors = ["blue", "green"];
+        mColors = ["blue", "green", "red"];
         mColorIdx = 0;
 
         createButtons();

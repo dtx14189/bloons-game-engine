@@ -11,7 +11,11 @@ import std.conv;
 import canvas.gameplaycanvas;
 import editor.gameplayeditor;
 import scenes.scene;
-import scripts.balloon;
+import scripts.script;
+import scripts.balloons.balloon;
+import scripts.balloons.red;
+import scripts.balloons.blue;
+import scripts.balloons.green;
 import scripts.tower;
 import scripts.bullet;
 import utility.gui;
@@ -25,29 +29,49 @@ import gameobject;
 // abstraction for a wave of ballons
 struct Wave { 
     GameplayScene mScene;
-
-    Path mPath;
-    int mBalloonCount; // total balloon count for the wave
     float mGap; // gap (distance) between consecutive balloons
 
-    this(GameplayScene scene, int count, Path path) {
-        mScene = scene; 
+    Path mPath;
+    string[][] mSegments;
 
-        mPath = path;
-        Vec2f endLoc = path.getEndLoc();
-        mPath.addPoint(endLoc.x + 40, endLoc.y);
-
-        mBalloonCount = count;
+    this(GameplayScene scene, string filepath) { // filepath is ./assets/jsons/map/wave/wave.json
+        mScene = scene;
         mGap = 30;
+
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+
+        // Create balloon path
+        writeln("Creating balloon path...");
+        string pathFilepath = j["path"].str;
+        mPath = new Path(pathFilepath);
+        writeln("Balloon path created succesfully");
+        if (!mPath.isEmpty()) {
+            Vec2f endLoc = mPath.getEndLoc();
+            mPath.addPoint(endLoc.x + 40, endLoc.y);
+        }
+
+        // Add segments
+        foreach (segment ; j["segments"].array) {
+            mSegments ~= [segment[0].str, segment[1].str];
+        }
+        import std.stdio;
     }
 
     void start() {
-        Vec2f start = mPath.getStartLoc();
-        float spawnX = start.x - 40;
-        float spawnY = start.y;
-        for (int i = 0; i < mBalloonCount; ++i) {
-            mScene.makeBalloon(spawnX, spawnY, 40, 40, mPath);
-            spawnX -= mGap;
+        if (!mPath.isEmpty()) {
+            Vec2f start = mPath.getStartLoc();
+            float spawnX = start.x - 40;
+            float spawnY = start.y;
+            foreach (ref segment; mSegments) {
+                string color = segment[0];
+                int count = segment[1].to!int;
+                for (int i = 0; i < count; ++i) {
+                    mScene.makeBalloon(color, spawnX, spawnY, 40, 40, mPath);
+                    spawnX -= mGap;
+                }
+            }
         }
     }
 }
@@ -66,10 +90,21 @@ class GameplayScene : Scene {
     Wave[] mWaves;
     int mWaveIdx;
 
+    string[string] mColorMap;
+    BalloonScript delegate(Path)[string] mBalloonScriptMap;
+
     this(SDL_Renderer* renderer, string filepath) {
         super(renderer);
         writeln("GameplayScene constructor called");
         mReturnToMenu = false;
+
+        mColorMap["red"] = "./assets/images/red_balloon_20x20.bmp";
+        mColorMap["blue"] = "./assets/images/blue_balloon_20x20.bmp";
+        mColorMap["green"] = "./assets/images/green_balloon_20x20.bmp";
+
+        mBalloonScriptMap["red"] = (Path p) => new RedBalloonScript(p);
+        mBalloonScriptMap["blue"] = (Path p) => new BlueBalloonScript(p);
+        mBalloonScriptMap["green"] = (Path p) => new GreenBalloonScript(p);
 
         loadSceneData(filepath); 
     }
@@ -109,24 +144,7 @@ class GameplayScene : Scene {
         int numWaves = cast(int) j["numWaves"].integer;
         for (int waveNo = 1; waveNo <= numWaves; ++waveNo) {
             string waveFilepath = j["waves"][waveNo.to!string].str;
-            loadWaveData(waveFilepath);  
-        }
-    }
-
-    void loadWaveData(string filepath) { // filepath is wave.json
-        auto myFile = File(filepath, "r");
-        auto jsonFileContents = myFile.byLine.joiner("\n");
-        auto j = parseJSON(jsonFileContents);
-
-        // Create balloon path
-        writeln("Creating balloon path...");
-        string pathFilepath = j["path"].str;
-        Path path = new Path(pathFilepath);
-        writeln("Balloon path created succesfully");
-
-        // Create new wave
-        if (!path.isEmpty()) {
-            mWaves ~= Wave(this, 5, path);
+            mWaves ~= Wave(this, waveFilepath);   
         }
     }
 
@@ -183,9 +201,9 @@ class GameplayScene : Scene {
 
     // makes a balloon sprite with (x,y) position, width w, and height h
     // Note: this (x,y) position refers to the center of the sprite
-    void makeBalloon(float x, float y, float w, float h, Path path) {
-        GameObject sprite = makeSprite("balloon", "./assets/images/blue_balloon_20x20.bmp", x, y, w, h);
-        sprite.assignScript(new BalloonScript(path));
+    void makeBalloon(string color, float x, float y, float w, float h, Path path) {
+        GameObject sprite = makeSprite("balloon", mColorMap[color], x, y, w, h);
+        sprite.assignScript(mBalloonScriptMap[color](path));
         mBalloons ~= sprite;
         mGameObjects ~= sprite;
     }  

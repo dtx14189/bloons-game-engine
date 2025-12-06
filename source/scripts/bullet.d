@@ -39,7 +39,7 @@ class BulletScript : IScript {
         Vec2f dir = targetTransform.getPos() - bulletTransform.getPos();
         float distance = cast(float)dir.magnitude();
         if (distance <= mSpeed) {
-            mScene.destroyBalloon(target);
+            target.setAliveState(false);
             mScene.destroyBullet(owner);
             return;
         }
