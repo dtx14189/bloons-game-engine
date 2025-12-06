@@ -3,6 +3,7 @@ module editor.tileselectoreditor;
 import bindbc.sdl;
 
 import std.conv;
+import std.stdio : writeln;
 
 import editor.editor;
 import utility.gui;
@@ -16,6 +17,7 @@ class TileSelectorEditor : Editor {
     Palette mPalette;
 
     Button[] mButtons;
+    int mNumWaves;
     int mSelectedWave;
     int mSaveMap;
 
@@ -30,23 +32,18 @@ class TileSelectorEditor : Editor {
         float h = mRect.h/2.0 - 2 * margin;
         mPalette = Palette(renderer, tileSet, x, y, w, h);
 
+        mNumWaves = 0;
         mSelectedWave = -1;
         mSaveMap = -1;
 
-        createWaveButtons();
-        createSaveButtons();   
+        createButtons();  
     }
     
-    void createWaveButtons() {
-        // Create wave selector buttons
-        float centerX = mRect.x + mRect.w/2.0;
-        float startY = mRect.y + mRect.h/2.0;
-        float buttonWidth = 110;
-        float buttonHeight = 30;
-        float spacing = buttonHeight + 10;
+    void createButtons() {
+        createSaveButtons();
 
-        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "WAVE 1", -1, 0);
-        // mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "WAVE 2", -1, 1);
+        // Create 'add wave' button
+        mButtons ~= Button(ButtonType.ADD_WAVE, mRect.x + 110,  mRect.y + mRect.h / 2 - 22, 18, 18, "+");
     }
 
     void createSaveButtons() {
@@ -55,8 +52,8 @@ class TileSelectorEditor : Editor {
         float buttonWidth = 20;
         float buttonHeight = 20;
         float spacing = 25;
-        for (int i = 0; i <= 3; ++i) {
-            mButtons ~= Button(startX + spacing * i, y, buttonWidth, buttonHeight, (i+1).to!string, i, -1);
+        for (int i = 1; i <= 4; ++i) {
+            mButtons ~= Button(ButtonType.MAP, startX + spacing * (i-1), y, buttonWidth, buttonHeight, i.to!string, i);
         }
     }
 
@@ -67,7 +64,7 @@ class TileSelectorEditor : Editor {
             float mouseY = event.motion.y;
             if (inBounds(mouseX, mouseY)) {
                 foreach (ref button ; mButtons) {
-                    button.isHovered = button.contains(mouseX, mouseY);
+                    button.mIsHovered = button.contains(mouseX, mouseY);
                 }
             } 
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
@@ -77,12 +74,22 @@ class TileSelectorEditor : Editor {
                 foreach (ref button ; mButtons) {
                     if (button.contains(mouseX, mouseY)) {
                         if (mTilemap.isValid()) {
-                            if (button.waveIndex >= 0) { // Wave button clicked   
-                                mSelectedWave = button.waveIndex;
-                            } else if (button.mapIndex >= 0) { // map save button clicked
-                                mSaveMap = button.mapIndex;
+                            switch (button.mType) {
+                                case ButtonType.MAP:
+                                    mSaveMap = button.mNum;
+                                    break;
+                                case ButtonType.WAVE:
+                                    mSelectedWave = button.mNum;
+                                    break;
+                                default:
                             }
                         } 
+                        switch (button.mType) {
+                            case ButtonType.ADD_WAVE:
+                                addWaveButton();
+                                break;
+                            default:
+                        }
                     }
                 }
             }
@@ -106,8 +113,32 @@ class TileSelectorEditor : Editor {
             button.render(mRenderer, 1.0);
         }
 
+        // Draw text "Waves" centered
+        float textX = mRect.x + mRect.w / 2 - getTextWidth("WAVES", 1.0) / 2;
+        float textY = mRect.y + mRect.h / 2 - 18;
+        TextRenderer.renderText(mRenderer, "WAVES", textX, textY);
+
         // Draw text 'SAVE'
         TextRenderer.renderText(mRenderer, "SAVE", mRect.x + 10, mRect.y + mRect.h - 21);  
+    }
+
+    void addWaveButton() {
+        mNumWaves += 1;
+        writeln("Adding button for wave ", mNumWaves);
+        float margin = 20;
+        float startX = mRect.x + margin;
+        float startY = mRect.y + mRect.h/2.0;
+        float size = 25;
+        int numCols = 4; // number of buttons in one row
+        float spacing = (mRect.w - 2 * margin - numCols * size) / (numCols - 1);
+
+        int row = (mNumWaves - 1) / numCols;
+        int col = (mNumWaves - 1) % numCols;
+        float x = startX + col * (size + spacing);
+        float y = startY + row * (size + spacing);
+
+        mButtons ~= Button(ButtonType.WAVE, x, y, size, size, mNumWaves.to!string, mNumWaves);
+        writeln("Succesfully Added button for wave ", mNumWaves);
     }
 
     int getSelectedTile() { return mPalette.getSelectedTile(); }

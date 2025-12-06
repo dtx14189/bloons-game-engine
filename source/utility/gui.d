@@ -4,57 +4,46 @@ import bindbc.sdl;
 
 import utility.textrenderer;
 
-struct Button {
-    SDL_FRect rect;
-    string text;
-    bool isHovered;
-    int mapIndex; // -1 for non-map buttons
-    int waveIndex; // -1 for non-wave buttons 
+enum ButtonType { MAP, WAVE, LEVEL_EDITOR, ADD_WAVE, EXIT }
 
-    this(float x, float y, float w, float h, string txt, int mapIdx, int waveIdx) {
-        rect = SDL_FRect(x, y, w, h);
-        text = txt;
-        isHovered = false;
-        mapIndex = mapIdx;
-        waveIndex = waveIdx;
+struct Button {
+    ButtonType mType;
+    SDL_FRect mRect;
+    string mText;
+    bool mIsHovered;
+    int mNum; // used for map number or wave number depending on buttonType
+
+    this(ButtonType type, float x, float y, float w, float h, string text, int num = -1) {
+        mType = type;
+        mRect = SDL_FRect(x, y, w, h);
+        mText = text;
+        mIsHovered = false;
+        mNum = num;
     }
 
     bool contains(float x, float y) {
-        return x >= rect.x && x <= rect.x + rect.w &&
-               y >= rect.y && y <= rect.y + rect.h;
+        return x >= mRect.x && x <= mRect.x + mRect.w &&
+               y >= mRect.y && y <= mRect.y + mRect.h;
     }
 
     void render(SDL_Renderer* renderer, float textScale) {
         // Button Rect
-        if (isHovered) {
+        if (mIsHovered) {
             SDL_SetRenderDrawColor(renderer, 100, 200, 100, SDL_ALPHA_OPAQUE); // Green when hovered
-            SDL_RenderFillRect(renderer, &rect);
-            drawRect(renderer, rect.x, rect.y, rect.w, rect.h, 4, 255, 255, 255); // thick border
+            SDL_RenderFillRect(renderer, &mRect);
+            drawRect(renderer, mRect.x, mRect.y, mRect.w, mRect.h, 4, 255, 255, 255); // thick border
         } else {
             SDL_SetRenderDrawColor(renderer, 50, 100, 200, SDL_ALPHA_OPAQUE); // Blue
-            SDL_RenderFillRect(renderer, &rect);
+            SDL_RenderFillRect(renderer, &mRect);
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-            SDL_RenderRect(renderer, &rect);
+            SDL_RenderRect(renderer, &mRect);
         }
 
         // Text
-        float textX = rect.x + rect.w / 2 - getTextWidth(textScale) / 2;
-        float textY = rect.y + rect.h / 2 - getTextHeight(textScale) / 2;
-        TextRenderer.renderText(renderer, text, textX, textY, textScale);
-    }
-
-    private:
-    float getTextWidth(float scale) {
-        float width = 0;
-        foreach (char c; text) {
-            width += TextRenderer.getCharWidth(c, scale);
-            width += 2 * scale; // spacing between characters
-        }
-        return width - 2 * scale;
-    }
-
-    float getTextHeight(float scale) {
-        return TextRenderer.getCharHeight('A', scale);
+        float textX = mRect.x + mRect.w / 2 - getTextWidth(mText, textScale) / 2;
+        float textY = mRect.y + mRect.h / 2 - getTextHeight(mText, textScale) / 2;
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
+        TextRenderer.renderText(renderer, mText, textX, textY, textScale);
     }
 }
 
@@ -91,3 +80,17 @@ void drawEsc(SDL_Renderer* renderer) {
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
     TextRenderer.renderText(renderer, "PRESS ESC", 18, 16, 0.8);
 }
+
+float getTextWidth(string text, float scale) {
+    float width = 0;
+    foreach (char c; text) {
+        width += TextRenderer.getCharWidth(c, scale);
+        width += 2 * scale; // spacing between characters
+    }
+    return width - 2 * scale;
+}
+
+float getTextHeight(string text, float scale) {
+    return TextRenderer.getCharHeight('A', scale);
+}
+

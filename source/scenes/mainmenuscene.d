@@ -33,13 +33,13 @@ class MainMenuScene : Scene {
         float buttonHeight = 40;
         float spacing = 50;
 
-        // Title area is at top, buttons start at 160
-        mButtons ~= Button(centerX - buttonWidth/2, startY, buttonWidth, buttonHeight, "MAP 1 - EASY", 0, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing, buttonWidth, buttonHeight, "MAP 2 - MEDIUM", 1, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 2, buttonWidth, buttonHeight, "MAP 3 - HARD", 2, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 3, buttonWidth, buttonHeight, "MAP 4 - HARD", 3, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 4 + 20, buttonWidth, buttonHeight, "MAP EDITOR", -3, -1);
-        mButtons ~= Button(centerX - buttonWidth/2, startY + spacing * 5 + 20, buttonWidth, buttonHeight, "QUIT", -2, -1);
+        // Title area is at top, buttons start at 120
+        for (int i = 1; i <= 4; ++i) {
+            mButtons ~= Button(ButtonType.MAP, centerX - buttonWidth/2, startY + spacing * (i-1), 
+                                buttonWidth, buttonHeight, "MAP "~i.to!string, i);
+        }
+        mButtons ~= Button(ButtonType.LEVEL_EDITOR, centerX - buttonWidth/2, startY + spacing * 4 + 20, buttonWidth, buttonHeight, "MAP EDITOR");
+        mButtons ~= Button(ButtonType.EXIT, centerX - buttonWidth/2, startY + spacing * 5 + 20, buttonWidth, buttonHeight, "QUIT");
     }
 
     override void handleInput(SDL_Event event) {
@@ -48,7 +48,7 @@ class MainMenuScene : Scene {
             float mouseY = event.motion.y;
 
             foreach (ref button; mButtons) {
-                button.isHovered = button.contains(mouseX, mouseY);
+                button.mIsHovered = button.contains(mouseX, mouseY);
             }
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
             if (event.button.button == SDL_BUTTON_LEFT) {
@@ -57,21 +57,22 @@ class MainMenuScene : Scene {
 
                 foreach (button; mButtons) {
                     if (button.contains(mouseX, mouseY)) {
-                        if (button.mapIndex >= 0) {
-                            // Map button clicked
-                            writeln("Map ", button.mapIndex, " selected!");
-                            mSelectedMap = button.mapIndex;
-                            mStartGame = true;
-                        } else if (button.mapIndex == -2) {
-                            // Quit button clicked
-                            writeln("Quit selected!");
-                            mQuit = true;
-                        } else if (button.mapIndex == -3) {
-                            // Level editor button clicked
-                            writeln("Level Editor seleceted!");
-                            mGoToLevelEditor = true;
+                        switch (button.mType) {
+                            case ButtonType.MAP:
+                                writeln("Map ", button.mNum, " selected!");
+                                mSelectedMap = button.mNum;
+                                mStartGame = true;
+                                break;
+                            case ButtonType.LEVEL_EDITOR:
+                                writeln("Level Editor seleceted!");
+                                mGoToLevelEditor = true;
+                                break;
+                            case ButtonType.EXIT:
+                                writeln("Quit selected!");
+                                mQuit = true;
+                                break;
+                            default:
                         }
-                        break;
                     }
                 }
             }

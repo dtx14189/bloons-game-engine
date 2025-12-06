@@ -1,1 +1,1 @@
-{"path":".\/assets\/jsons\/map2\/path.json","tilemap":".\/assets\/jsons\/map2\/tilemap.json"}
+{"numWaves":3,"tilemap":".\/assets\/jsons\/map2\/tilemap.json","waves":{"1":".\/assets\/jsons\/map2\/wave1\/wave.json","2":".\/assets\/jsons\/map2\/wave2\/wave.json","3":".\/assets\/jsons\/map2\/wave3\/wave.json"}}

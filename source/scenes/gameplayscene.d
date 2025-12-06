@@ -6,6 +6,7 @@ import std.algorithm;
 import std.json;
 import std.math;
 import std.stdio;
+import std.conv;
 
 import canvas.gameplaycanvas;
 import editor.gameplayeditor;
@@ -29,7 +30,7 @@ struct Wave {
     int mBalloonCount; // total balloon count for the wave
     float mGap; // gap (distance) between consecutive balloons
 
-    this(GameplayScene scene, long startTick, int count, Path path) {
+    this(GameplayScene scene, int count, Path path) {
         mScene = scene; 
 
         mPath = path;
@@ -73,7 +74,7 @@ class GameplayScene : Scene {
         loadSceneData(filepath); 
     }
 
-    void loadSceneData(string filepath) {
+    void loadSceneData(string filepath) { // filepath is level.json
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
@@ -103,16 +104,30 @@ class GameplayScene : Scene {
         mPendingRemoval = [];
         mBullets = [];
 
+        // extract wave information
+        mWaveIdx = 0;
+        int numWaves = cast(int) j["numWaves"].integer;
+        for (int waveNo = 1; waveNo <= numWaves; ++waveNo) {
+            string waveFilepath = j["waves"][waveNo.to!string].str;
+            loadWaveData(waveFilepath);
+            
+        }
+    }
+
+    void loadWaveData(string filepath) { // filepath is wave.json
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+
         // Create balloon path
         writeln("Creating balloon path...");
         string pathFilepath = j["path"].str;
         Path path = new Path(pathFilepath);
         writeln("Balloon path created succesfully");
 
-        // start wave of balloons with path
-        mWaveIdx = 0;
+        // Create new wave
         if (!path.isEmpty()) {
-            mWaves ~= Wave(this, SDL_GetTicks(), 30, path);
+            mWaves ~= Wave(this, 5, path);
         }
     }
 
@@ -279,9 +294,12 @@ class GameplayScene : Scene {
     }
 
     void processCurrentWave() {
-        if (mWaveIdx < mWaves.length) {
-            mWaves[mWaveIdx].start();
-            mWaveIdx += 1;
+        // Check if current wave is done
+        if (mBalloons.length == 0) {
+            if (mWaveIdx < mWaves.length) {
+                mWaves[mWaveIdx].start(); // load all balloons in for wave
+                mWaveIdx += 1;
+            }
         }
     }       
 }

@@ -2,6 +2,10 @@ module editor.waveeditor;
 
 import bindbc.sdl;
 
+import std.conv;
+import std.file : write;
+import std.json;
+
 import editor.editor;
 import scripts.balloon;
 import utility.path;
@@ -24,7 +28,7 @@ class WaveEditor : Editor {
         mReturnToTileSelectorEditor = false;
 
         // back arrow button (to go back to tile selector)
-        mButtons ~= Button(mRect.x + 10, mRect.y + 10, 20, 20, "<-", -1, -1);
+        mButtons ~= Button(ButtonType.EXIT, mRect.x + 10, mRect.y + 10, 20, 20, "<-");
 
         mPath = new Path();
     }
@@ -39,7 +43,7 @@ class WaveEditor : Editor {
             float mouseY = event.motion.y;
 
             foreach (ref button ; mButtons) {
-                button.isHovered = button.contains(mouseX, mouseY);
+                button.mIsHovered = button.contains(mouseX, mouseY);
             }
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
             if (event.button.button == SDL_BUTTON_LEFT) {
@@ -47,10 +51,14 @@ class WaveEditor : Editor {
                 float mouseY = event.button.y;
 
                 foreach (ref button ; mButtons) {
-                    if (button.contains(mouseX, mouseY)) {
-                        // quit button clicked
-                        if (isComplete()) {
-                            mReturnToTileSelectorEditor = true;
+                    if (button.contains(mouseX, mouseY)) { // button clicked
+                        switch (button.mType) {
+                            case ButtonType.EXIT:
+                                if (isComplete()) {
+                                    mReturnToTileSelectorEditor = true;
+                                }
+                                break;
+                            default:
                         }
                     }
                 }
@@ -88,8 +96,15 @@ class WaveEditor : Editor {
 
     void setTilemap(Tilemap* tilemap) { mTilemap = tilemap; } 
 
-    void save(int mapIdx) {
-        mPath.save(mapIdx);
+    string save(string filepath) { // filepath is ./assets/jsons/map/wave
+        string pathFilepath = filepath~"/path.json";
+        mPath.save(pathFilepath);
+
+        string waveFilepath = filepath~"/wave.json";
+        JSONValue j;
+        j["path"] = JSONValue(pathFilepath);
+        write(waveFilepath, j.toString);
+        return waveFilepath;
     }
 
     private:

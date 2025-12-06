@@ -4,7 +4,7 @@ import bindbc.sdl;
 
 import std.stdio : writeln;
 import std.json;
-import std.file : write;
+import std.file : write, mkdirRecurse;
 import std.conv;
 
 import canvas.tilemapcanvas;
@@ -32,7 +32,7 @@ class LevelEditorScene : Scene {
     TileSelectorEditor mTileSelectorEditor;
     TileSelectorCanvas mTileSelectorCanvas;
 
-    WaveEditor mWaveEditor;
+    WaveEditor[int] mWaveEditors; // waveNo -> waveEditor, waveNo starts at 1
     WaveCanvas mWaveCanvas;
 
     this(SDL_Renderer* renderer, string filepath) {
@@ -54,9 +54,7 @@ class LevelEditorScene : Scene {
         mTileSelectorCanvas = new TileSelectorCanvas(mRenderer, tilemap, mTileSelectorEditor);
         mTileSelectorEditor.setTilemap(mTileSelectorCanvas.getTilemap());
 
-        mWaveEditor = new WaveEditor(mRenderer);
-        mWaveCanvas = new WaveCanvas(mRenderer, tilemap, mWaveEditor);
-        mWaveEditor.setTilemap(mWaveCanvas.getTilemap());
+        mWaveCanvas = new WaveCanvas(mRenderer, tilemap);
 
         mCurrentEditor = mTileSelectorEditor;
         mCurrentCanvas = mTileSelectorCanvas;
@@ -83,7 +81,7 @@ class LevelEditorScene : Scene {
             TileSelectorEditor tileSelectorEditor = cast(TileSelectorEditor)mCurrentEditor;
             if (tileSelectorEditor !is null) {
                 if (tileSelectorEditor.shouldGoToWaveEditor()) {
-                    switchToWaveEditor();
+                    switchToWaveEditor(tileSelectorEditor.getSelectedWave());
                 } else if (tileSelectorEditor.shouldSaveMap()) {
                     saveMap(tileSelectorEditor.getMapToSave());
                 }
@@ -106,13 +104,15 @@ class LevelEditorScene : Scene {
         drawEsc(mRenderer);
     }
 
-    void switchToWaveEditor() {
-        writeln("Switching to wave editor");
-        mWaveEditor.reset();
-        mCurrentEditor = mWaveEditor;
+    void switchToWaveEditor(int selectedWave) {
+        writeln("Switching to wave editor ", selectedWave);
+        WaveEditor selectedWaveEditor = getWaveEditor(selectedWave);
+        selectedWaveEditor.reset();
+        mCurrentEditor = selectedWaveEditor;
         mCurrentCanvas = mWaveCanvas;
+        mWaveCanvas.setWaveEditor(selectedWaveEditor);
         mEditorState = EditorState.WAVE_EDITOR;
-        writeln("Swtiched to wave editor");
+        writeln("Swtiched to wave editor ", selectedWave);
     }
 
     void switchToTileSelectorEditor() {
@@ -124,28 +124,39 @@ class LevelEditorScene : Scene {
         writeln("Switched to tile selector editor");
     }
 
-    void saveMap(int mapIdx) {
-        writeln("Saving map "~mapIdx.to!string);
+    void saveMap(int mapNo) {
+        writeln("Saving map "~mapNo.to!string);
+
+        string mapDirFilepath = "./assets/jsons/map"~(mapNo.to!string);
+        mkdirRecurse(mapDirFilepath);
+
         // save tilemap
         writeln("Saving tilemap...");
-        mCurrentCanvas.save(mapIdx);
+        string tilemapFilepath = mapDirFilepath~"/tilemap.json";
+        mCurrentCanvas.save(tilemapFilepath);
         writeln("Successfully saved tilemap");
 
         // save wave information
+        string[string] waveFiles;
         writeln("Saving wave information...");
-        mWaveEditor.save(mapIdx);
+        for (int waveNo = 1; waveNo <= mTileSelectorEditor.mNumWaves; ++waveNo) {
+            WaveEditor waveEditor = getWaveEditor(waveNo);
+            string waveDirFilepath = mapDirFilepath~"/wave"~(waveNo).to!string;
+            mkdirRecurse(waveDirFilepath);
+            string waveFilepath = waveEditor.save(waveDirFilepath); // wave.json
+            waveFiles[waveNo.to!string] = waveFilepath;
+        }
         writeln("Successfully saved wave information");
 
-        string directory = "./assets/jsons/map"~(mapIdx+1).to!string~"/";
-
         JSONValue j;
-        j["tilemap"] = JSONValue(directory~"tilemap.json");
-        j["path"] = JSONValue(directory~"path.json");
+        j["tilemap"] = JSONValue(tilemapFilepath);
+        j["numWaves"] = JSONValue(mWaveEditors.length);
+        j["waves"] = JSONValue(waveFiles);
 
-        write(directory~"level.json", j.toString);
+        write(mapDirFilepath~"/level.json", j.toString);
 
         mTileSelectorEditor.reset();
-        writeln("Succesfully saved map "~mapIdx.to!string);
+        writeln("Succesfully saved map "~mapNo.to!string);
     }
 
     bool shouldReturnToMenu() {
@@ -155,5 +166,15 @@ class LevelEditorScene : Scene {
     void reset() {
         mReturnToMenu = false;
         switchToTileSelectorEditor();
+    }
+
+    private:
+    WaveEditor getWaveEditor(int waveNo) {
+        if (waveNo !in mWaveEditors) {
+            WaveEditor waveEditor = new WaveEditor(mRenderer);
+            waveEditor.setTilemap(mWaveCanvas.getTilemap());
+            mWaveEditors[waveNo] = waveEditor;
+        }
+        return mWaveEditors[waveNo];
     }
 }

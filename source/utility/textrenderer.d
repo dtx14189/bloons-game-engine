@@ -489,11 +489,23 @@ struct TextRenderer {
                 drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
                 break;
 
-            case '<' :
+            case '<':
                 drawPixel(renderer, x, y + pixelSize*2, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize, pixelSize);
                 drawPixel(renderer, x + pixelSize, y + pixelSize*3, pixelSize);   
                 break; 
+
+            case '+':
+                drawPixel(renderer, x + pixelSize*2, y, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize, pixelSize);
+                drawPixel(renderer, x, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*3, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*4, y + pixelSize*2, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*3, pixelSize);
+                drawPixel(renderer, x + pixelSize*2, y + pixelSize*4, pixelSize);
+                break;
             
             case ' ':
                 break;
@@ -590,6 +602,8 @@ struct TextRenderer {
                 return pixelSize * 3;
             case '<':
                 return pixelSize * 2;
+            case '+':
+                return pixelSize * 5;
             case ' ':
                 return pixelSize * 2;
             default:

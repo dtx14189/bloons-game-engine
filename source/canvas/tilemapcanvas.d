@@ -52,8 +52,8 @@ abstract class TilemapCanvas {
 
     Tilemap* getTilemap() { return &mTilemap; }
     
-    void save(int mapIdx) {
-        mTilemap.save(mapIdx);
+    void save(string filepath) {
+        mTilemap.save(filepath);
     }
 
     bool inBounds(float x, float y) {

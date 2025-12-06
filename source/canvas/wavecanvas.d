@@ -10,9 +10,8 @@ import utility.vec2;
 class WaveCanvas : TilemapCanvas {
     WaveEditor mWaveEditor; // lets us retrieve the path being edited
 
-    this(SDL_Renderer* renderer, Tilemap tilemap, WaveEditor waveEditor) {
+    this(SDL_Renderer* renderer, Tilemap tilemap) {
         super(renderer, tilemap);
-        mWaveEditor = waveEditor;
     }
 
     override void handleInput(SDL_Event event) {
@@ -65,5 +64,9 @@ class WaveCanvas : TilemapCanvas {
     
     override void render() {
         super.render();
+    }
+
+    void setWaveEditor(WaveEditor waveEditor) {
+        mWaveEditor = waveEditor;
     }
 }

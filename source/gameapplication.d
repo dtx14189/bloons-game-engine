@@ -63,7 +63,7 @@ struct GameApplication {
         auto j = parseJSON(jsonFileContents);
 
         foreach (sceneNumber, sceneFilepath ; j["scenes"].object) {
-            int mapIdx = sceneNumber.to!int - 1;
+            int mapIdx = sceneNumber.to!int;
             mGameplayScenes[mapIdx] = sceneFilepath.str;
         }
     }

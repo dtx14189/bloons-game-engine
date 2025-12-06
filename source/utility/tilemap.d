@@ -232,7 +232,7 @@ class Tilemap {
     int getNumRows() { return mNumTilesHeight; }
     int getNumCols() { return mNumTilesWidth; }
 
-    void save(int mapIdx) {
+    void save(string filepath) { // filepath is ./assets/jsons/map/tilemap.json
         int[][] tilesCopy;
         for (int i = 0; i < mTiles.length; ++i) {
             tilesCopy ~= mTiles[i].dup;
@@ -249,7 +249,6 @@ class Tilemap {
         
         JSONValue j = JSONValue(tilesCopy);
 
-        string filepath = "./assets/jsons/map"~(mapIdx+1).to!string~"/tilemap.json";
         write(filepath, j.toString);
     }
 

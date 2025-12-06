@@ -102,7 +102,7 @@ class Path {
         }
     }
 
-    void save(int mapIdx) {
+    void save(string filepath) { // filepath is ./assets/jsons/map/wave/path.json
         float[][] points;
         for(int i = 0; i < mPoints.length; ++i) {
             points ~= [mPoints[i].getX(), mPoints[i].getY()];
@@ -110,7 +110,6 @@ class Path {
 
         JSONValue j = JSONValue(points);
         
-        string filepath = "./assets/jsons/map"~(mapIdx+1).to!string~"/path.json";
         write(filepath, j.toString);
     }
 
