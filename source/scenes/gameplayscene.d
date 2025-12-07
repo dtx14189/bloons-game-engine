@@ -75,6 +75,12 @@ struct Wave {
 }
 
 class GameplayScene : Scene {
+    struct GameData {
+        int mWaveNo;
+        int mMoney;
+        int mHealth;
+    }
+
     GameplayEditor mGameplayEditor;
     GameplayCanvas mGameplayCanvas;
 
@@ -86,7 +92,8 @@ class GameplayScene : Scene {
     bool mReturnToMenu;
 
     Wave[] mWaves;
-    int mWaveIdx;
+
+    GameData mGameData;
 
     TowerScript delegate()[string] mTowerScripts;
 
@@ -122,12 +129,16 @@ class GameplayScene : Scene {
         mBullets = [];
 
         // extract wave information
-        mWaveIdx = 0;
         int numWaves = cast(int) j["numWaves"].integer;
         for (int waveNo = 1; waveNo <= numWaves; ++waveNo) {
             string waveFilepath = j["waves"][waveNo.to!string].str;
             mWaves ~= Wave(this, waveFilepath);   
         }
+
+        // extract coins/health
+        int money = cast(int) j["money"].integer;
+        int health = cast(int) j["health"].integer;
+        mGameData = GameData(0, money, health);
     }
 
     override void handleInput(SDL_Event event) {
@@ -153,6 +164,8 @@ class GameplayScene : Scene {
             go.update();
         }
         processPendingRemovals();
+
+        processGameData();
     }
 
     override void render() {
@@ -175,6 +188,19 @@ class GameplayScene : Scene {
         mGameplayEditor.render();
 
         drawEsc(mRenderer);
+
+        renderGameData();
+    }
+
+    void renderGameData() {
+        string waveNoText = "WAVE "~mGameData.mWaveNo.to!string;
+        string moneyText = "MONEY "~mGameData.mMoney.to!string;
+        string healthText = "HEALTH "~mGameData.mHealth.to!string;
+
+        SDL_SetRenderDrawColor(mRenderer, 255, 237, 41, SDL_ALPHA_OPAQUE); // yellow
+        TextRenderer.renderText(mRenderer, waveNoText, 10, 10);
+        TextRenderer.renderText(mRenderer, moneyText, 10, 30);
+        TextRenderer.renderText(mRenderer, healthText, 10, 50);
     }
 
     bool shouldReturnToMenu() {
@@ -299,6 +325,28 @@ class GameplayScene : Scene {
         mPendingRemoval.length = 0;
     }
 
+    // returns true if success, false if failure
+    bool modifyMoney(int delta) {
+        if (mGameData.mMoney + delta >= 0) {
+            mGameData.mMoney += delta;
+            return true;
+        } else {
+            return false;
+        }
+    }
+
+    bool canAffordTower(int towerIdx) {
+        string name = mApp.getName("towers", towerIdx);
+        TowerInfo towerInfo = cast(TowerInfo) mApp.getInfo("towers", name);
+        return modifyMoney(-towerInfo.mCost);
+    }
+
+    // returns true if success, false if failutre
+    bool modifyHealth(int delta) {
+        mGameData.mHealth += delta;
+        return true;
+    }
+
     private:
     // makes a generic sprite 
     GameObject makeSprite(string name, string texturePath, float x, float y, float w, float h, SDL_FRect* selection = null) {
@@ -334,10 +382,18 @@ class GameplayScene : Scene {
     void processCurrentWave() {
         // Check if current wave is done
         if (mBalloons.length == 0) {
-            if (mWaveIdx < mWaves.length) {
-                mWaves[mWaveIdx].start(); // load all balloons in for wave
-                mWaveIdx += 1;
+            if (mGameData.mWaveNo < mWaves.length) {
+                mGameData.mWaveNo += 1;
+                mWaves[mGameData.mWaveNo-1].start(); // load all balloons in for wave
             }
         }
-    }       
+    }    
+
+    // check if game data indicates anything
+    // in this case, just see if user has lost
+    void processGameData() {
+        if (mGameData.mHealth <= 0) {
+            mReturnToMenu = true;
+        }
+    }   
 }

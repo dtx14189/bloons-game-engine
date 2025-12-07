@@ -17,10 +17,12 @@ class BalloonInfo : Info {
 class TowerInfo : Info {
     string mBullet;
     string mScript;
+    int mCost;
 
-    this(string bullet, string script) { 
+    this(string bullet, string script, int cost) { 
         mBullet = bullet;
         mScript = script;
+        mCost = cost;
     }
 }
 

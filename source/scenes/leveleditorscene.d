@@ -148,6 +148,8 @@ class LevelEditorScene : Scene {
         j["tilemap"] = JSONValue(tilemapFilepath);
         j["numWaves"] = JSONValue(mWaveEditors.length);
         j["waves"] = JSONValue(waveFiles);
+        j["money"] = JSONValue(100);
+        j["health"] = JSONValue(100);
 
         write(mapDirFilepath~"/level.json", j.toString);
 

@@ -22,7 +22,8 @@
         "simple" : {
             "tileIdx" : 0,
             "bullet" : "circle",
-            "script" : "simple"
+            "script" : "simple",
+            "cost" : 20
         }
     }, 
     "bullets" : {

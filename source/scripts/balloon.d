@@ -29,7 +29,8 @@ class BalloonScript : IScript {
     override void update() {
         GameObject go = GameObject.getGameObject(mOwner); // Retrieve the GameObject owner
         if (mPath.reachedEnd(mPathIndex)) {
-            go.getScene().destroyBalloon(go);
+            go.getScene().modifyHealth(-1);
+            popped();
             return;
         }
         auto transform = cast(TransformComponent)(go.getComponent!(ComponentType.TRANSFORM)());

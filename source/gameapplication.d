@@ -112,7 +112,8 @@ struct GameApplication {
 
             string bullet = towerInfo["bullet"].str;
             string script = towerInfo["script"].str;
-            mNameToInfo["towers"][tower] = new TowerInfo(bullet, script);
+            int cost = cast(int) towerInfo["cost"].integer;
+            mNameToInfo["towers"][tower] = new TowerInfo(bullet, script, cost);
         }
 
         foreach (string bullet, ref JSONValue bulletInfo ; j["bullets"]) {

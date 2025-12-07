@@ -69,7 +69,7 @@ void drawFilledRect(SDL_Renderer* renderer, float x, float y, float w, float h, 
 void drawEsc(SDL_Renderer* renderer) {
     // Draw ESC hint background
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-    SDL_FRect hintRect = SDL_FRect(10, 10, 140, 25);
+    SDL_FRect hintRect = SDL_FRect(10, 445, 140, 25);
     SDL_RenderFillRect(renderer, &hintRect);
     
     // Draw hint border
@@ -78,7 +78,7 @@ void drawEsc(SDL_Renderer* renderer) {
     
     // Draw text "PRESS ESC"
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-    TextRenderer.renderText(renderer, "PRESS ESC", 18, 16, 0.8);
+    TextRenderer.renderText(renderer, "PRESS ESC", 18, 451, 0.8);
 }
 
 float getTextWidth(string text, float scale) {

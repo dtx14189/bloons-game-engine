@@ -61,6 +61,9 @@ class GameplayCanvas : TilemapCanvas {
         if (!canPlaceTower(row, col)) {
             return;
         }
+        if (!mGameplayScene.canAffordTower(towerIdx)) {
+            return;
+        }
         SDL_FPoint tileCenter = mTilemap.indicesToCoords(row, col);
         float towerSize = mTilemap.getTileSize();
         mGameplayScene.makeTower(towerIdx, tileCenter.x, tileCenter.y, towerSize, towerSize);
