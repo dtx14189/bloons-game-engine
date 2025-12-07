@@ -4,11 +4,14 @@ import bindbc.sdl;
 
 import std.conv;
 import std.stdio;
+import std.algorithm;
+import std.json;
 
 import scenes.scene;
 import utility.gui;
 import utility.resourcemanager;
 import utility.textrenderer;
+import gameapplication;
 
 class MainMenuScene : Scene {
     Button[] mButtons;
@@ -18,13 +21,17 @@ class MainMenuScene : Scene {
     int mSelectedMap;
     string mBackgroundImagePath;  // Path to background image
 
-    this(SDL_Renderer* renderer) {
-        super(renderer);
+    this(GameApplication* app, SDL_Renderer* renderer, string filepath) { // filepath is "./assets/jsons/mainMenuScene.json"
+        super(app, renderer);
         mStartGame = false;
         mQuit = false;
         mGoToLevelEditor = false;
         mSelectedMap = -1;
-        mBackgroundImagePath = "./assets/images/menu_background.bmp";  // Set your background image path here
+
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+        mBackgroundImagePath = j["background"].str;  // Set your background image path here
 
         // Create menu buttons
         float centerX = 320;

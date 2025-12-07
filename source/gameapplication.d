@@ -13,6 +13,9 @@ import scenes.scene;
 import scenes.mainmenuscene;
 import scenes.gameplayscene;
 import scenes.leveleditorscene;
+import utility.tilemap;
+import utility.path;
+import utility.info;
 
 enum GameState {
     MAIN_MENU,
@@ -24,6 +27,13 @@ enum GameState {
 struct GameApplication {
     SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
+
+    TileSet[string] mTileSets; // map from category (ground, balloons, tower) to tilset
+
+    // Settings
+    string[int][string] mIdxToName; // category -> idx -> name
+    int[string][string] mNameToIdx; // category -> name -> idx
+    Info[string][string] mNameToInfo; // name -> info
 
     string[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene json file
     MainMenuScene mMenuScene;
@@ -42,12 +52,6 @@ struct GameApplication {
         mGameRunning = true;
         mGameState = GameState.MAIN_MENU;
         mSelectedMap = -1;
-
-        // Start with main menu
-        mMenuScene = new MainMenuScene(mRenderer);
-        mCurrentScene = mMenuScene;
-
-        mLevelEditorScene = new LevelEditorScene(mRenderer, "temp");
         
         loadGameData(args[1]);
     }
@@ -62,9 +66,61 @@ struct GameApplication {
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
 
-        foreach (sceneNumber, sceneFilepath ; j["scenes"].object) {
+        // load settings
+        loadSettings(j["settings"].str);
+
+        // load tilesets
+        foreach (category, tilesetFilepath ; j["tilesets"].object) {
+            mTileSets[category] = new TileSet(tilesetFilepath.str);
+        }
+
+        // load scenes
+        // Start with main menu
+        mMenuScene = new MainMenuScene(&this, mRenderer, j["mainMenuScene"].str);
+        mCurrentScene = mMenuScene;
+        // Level Editor
+        mLevelEditorScene = new LevelEditorScene(&this, mRenderer, j["levelEditorScene"].str);
+        // Gameplay
+        foreach (sceneNumber, sceneFilepath ; j["gameplayScenes"].object) {
             int mapIdx = sceneNumber.to!int;
             mGameplayScenes[mapIdx] = sceneFilepath.str;
+        }
+    }
+
+    void loadSettings(string filepath) { // "/assets/jsons/settings.json"
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+       
+        foreach (string color, ref JSONValue colorInfo ; j["balloons"]) {
+            int colorIdx = cast(int) colorInfo["tileIdx"].integer;
+            mapIdxName("balloons", colorIdx, color);
+
+            float speed = colorInfo["speed"].floating;
+            if ("splitColor" in colorInfo) {
+                string splitColor = colorInfo["splitColor"].str;
+                int splitCount = cast(int) colorInfo["splitCount"].integer;
+                mNameToInfo["balloons"][color] = new BalloonInfo(speed, splitColor, splitCount);
+            } else {
+                mNameToInfo["balloons"][color] = new BalloonInfo(speed);
+            }
+        }
+
+        foreach (string tower, ref JSONValue towerInfo ; j["towers"]) {
+            int towerIdx = cast(int) towerInfo["tileIdx"].integer;
+            mapIdxName("towers", towerIdx, tower);
+
+            string bullet = towerInfo["bullet"].str;
+            string script = towerInfo["script"].str;
+            mNameToInfo["towers"][tower] = new TowerInfo(bullet, script);
+        }
+
+        foreach (string bullet, ref JSONValue bulletInfo ; j["bullets"]) {
+            int bulletIdx = cast(int) bulletInfo["tileIdx"].integer;
+            mapIdxName("bullets", bulletIdx, bullet);
+
+            float speed = bulletInfo["speed"].floating;
+            mNameToInfo["bullets"][bullet] = new BulletInfo(speed);
         }
     }
 
@@ -141,7 +197,7 @@ struct GameApplication {
 
     void switchToGameplay() {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        mCurrentScene = new GameplayScene(mRenderer, mGameplayScenes[mSelectedMap]);
+        mCurrentScene = new GameplayScene(&this, mRenderer, mGameplayScenes[mSelectedMap]);
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
     }
@@ -164,5 +220,22 @@ struct GameApplication {
         while (mGameRunning) {
             advanceFrame();
         }
+    }
+
+    TileSet getTileSet(string category) {
+        if (category !in mTileSets) {
+            return null;
+        } 
+        return mTileSets[category];
+    }
+
+    int getIdx(string category, string name) { return mNameToIdx[category][name]; }
+    string getName(string category, int idx) { return mIdxToName[category][idx]; }
+    Info getInfo(string category, string name) { return mNameToInfo[category][name]; }
+
+    private:
+    void mapIdxName(string category, int idx, string name) {
+        mIdxToName[category][idx] = name;
+        mNameToIdx[category][name] = idx;
     }
 }

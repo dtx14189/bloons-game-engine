@@ -1,0 +1,34 @@
+{
+    "balloons" : {
+        "red" : {
+            "tileIdx" : 0,
+            "speed" : 0.1
+        },
+        "blue" : {
+            "tileIdx" : 1,
+            "speed" : 0.15,
+            "splitColor" : "red",
+            "splitCount" : 1
+
+        }, 
+        "green" : {
+            "tileIdx" : 2,
+            "speed" : 0.2,
+            "splitColor" : "blue",
+            "splitCount" : 1
+        }
+    },
+    "towers" : {
+        "simple" : {
+            "tileIdx" : 0,
+            "bullet" : "circle",
+            "script" : "simple"
+        }
+    }, 
+    "bullets" : {
+        "circle" : {
+            "tileIdx" : 0,
+            "speed" : 1.0
+        }
+    }
+}

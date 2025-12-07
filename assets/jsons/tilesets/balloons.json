@@ -1,0 +1,9 @@
+{
+    "filepath" : "./assets/images/balloons_60x20.bmp",
+    "format" : {
+        "width" : 60,
+        "height" : 20,
+        "tileWidth" : 20,
+        "tileHeight" : 20
+    }
+}

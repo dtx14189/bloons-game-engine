@@ -12,10 +12,7 @@ import canvas.gameplaycanvas;
 import editor.gameplayeditor;
 import scenes.scene;
 import scripts.script;
-import scripts.balloons.balloon;
-import scripts.balloons.red;
-import scripts.balloons.blue;
-import scripts.balloons.green;
+import scripts.balloon;
 import scripts.tower;
 import scripts.bullet;
 import utility.gui;
@@ -23,8 +20,10 @@ import utility.textrenderer;
 import utility.tilemap;
 import utility.vec2;
 import utility.path;
+import utility.info;
 import component;
 import gameobject;
+import gameapplication;
 
 // abstraction for a wave of ballons
 struct Wave { 
@@ -32,7 +31,7 @@ struct Wave {
     float mGap; // gap (distance) between consecutive balloons
 
     Path mPath;
-    string[][] mSegments;
+    int[][] mSegments;
 
     this(GameplayScene scene, string filepath) { // filepath is ./assets/jsons/map/wave/wave.json
         mScene = scene;
@@ -54,9 +53,8 @@ struct Wave {
 
         // Add segments
         foreach (segment ; j["segments"].array) {
-            mSegments ~= [segment[0].str, segment[1].str];
+            mSegments ~= [cast(int)segment[0].integer, cast(int)segment[1].integer];
         }
-        import std.stdio;
     }
 
     void start() {
@@ -65,8 +63,8 @@ struct Wave {
             float spawnX = start.x - 40;
             float spawnY = start.y;
             foreach (ref segment; mSegments) {
-                string color = segment[0];
-                int count = segment[1].to!int;
+                int color = segment[0];
+                int count = segment[1];
                 for (int i = 0; i < count; ++i) {
                     mScene.makeBalloon(color, spawnX, spawnY, 40, 40, mPath);
                     spawnX -= mGap;
@@ -90,47 +88,31 @@ class GameplayScene : Scene {
     Wave[] mWaves;
     int mWaveIdx;
 
-    string[string] mColorMap;
-    BalloonScript delegate(Path)[string] mBalloonScriptMap;
+    TowerScript delegate()[string] mTowerScripts;
 
-    this(SDL_Renderer* renderer, string filepath) {
-        super(renderer);
+    this(GameApplication* app, SDL_Renderer* renderer, string filepath) {
+        super(app, renderer);
         writeln("GameplayScene constructor called");
         mReturnToMenu = false;
-
-        mColorMap["red"] = "./assets/images/red_balloon_20x20.bmp";
-        mColorMap["blue"] = "./assets/images/blue_balloon_20x20.bmp";
-        mColorMap["green"] = "./assets/images/green_balloon_20x20.bmp";
-
-        mBalloonScriptMap["red"] = (Path p) => new RedBalloonScript(p);
-        mBalloonScriptMap["blue"] = (Path p) => new BlueBalloonScript(p);
-        mBalloonScriptMap["green"] = (Path p) => new GreenBalloonScript(p);
+        
+        // "hard-coded" deliberately, add tower scripts here
+        mTowerScripts["simple"] = () => new TowerScript();
 
         loadSceneData(filepath); 
     }
 
-    void loadSceneData(string filepath) { // filepath is level.json
+    void loadSceneData(string filepath) { // filepath is ./assets/jsons/map/level.json
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
 
-        // Create ground tileset
-        writeln("Creating ground tileset...");
-        TileSet groundTileSet = TileSet("./assets/jsons/tilesets/ground.json");
-        writeln("Ground tileset created");
-
-        // Create towers tileset
-        writeln("Creating towers tileset...");
-        TileSet towersTileSet = TileSet("./assets/jsons/tilesets/towers.json");
-        writeln("Towers tileset created");
-
         // Create tilemap
         writeln("Creating tilemap...");
         string tilemapFilepath = j["tilemap"].str;
-        Tilemap tilemap = new Tilemap(mRenderer, groundTileSet, tilemapFilepath);
+        Tilemap tilemap = new Tilemap(mRenderer, mApp.getTileSet("ground"), tilemapFilepath);
         writeln("Tilemap created successfully!");
 
-        mGameplayEditor = new GameplayEditor(mRenderer, towersTileSet);
+        mGameplayEditor = new GameplayEditor(mRenderer, mApp.getTileSet("towers"));
         mGameplayCanvas = new GameplayCanvas(mRenderer, this, tilemap, mGameplayEditor);
 
         // setup GameObject lists
@@ -199,20 +181,61 @@ class GameplayScene : Scene {
         return mReturnToMenu;
     }
 
+    /* FACTORY METHODS */
+
     // makes a balloon sprite with (x,y) position, width w, and height h
     // Note: this (x,y) position refers to the center of the sprite
-    void makeBalloon(string color, float x, float y, float w, float h, Path path) {
-        GameObject sprite = makeSprite("balloon", mColorMap[color], x, y, w, h);
-        sprite.assignScript(mBalloonScriptMap[color](path));
-        mBalloons ~= sprite;
-        mGameObjects ~= sprite;
-    }  
+    void makeBalloon(int colorIdx, float x, float y, float w, float h, Path path) {
+        string name = mApp.getName("balloons", colorIdx);
+        string bmpFilepath = getBmpFilepath("balloons");
+        SDL_FRect* selection = getSelection("balloons", name);
+        GameObject balloon = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        balloon.assignScript(generateBalloonScript(name, path));
+        mBalloons ~= balloon;
+        mGameObjects ~= balloon;
+    } 
 
-    void makeTower(float x, float y, float w, float h) {
-        GameObject tower = makeSprite("tower", "./assets/images/tower_32x32.bmp", x, y, w, h);
-        tower.assignScript(new TowerScript(this));
+    void makeTower(int towerIdx, float x, float y, float w, float h) {
+        string name = mApp.getName("towers", towerIdx);
+        string bmpFilepath = getBmpFilepath("towers");
+        SDL_FRect* selection = getSelection("towers", name);
+        GameObject tower = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        tower.assignScript(generateTowerScript(name));
         mTowers ~= tower;
         mGameObjects ~= tower;
+    }
+
+    void makeBullet(int bulletIdx, float x, float y, float w, float h, size_t targetId) {
+        string name = mApp.getName("bullets", bulletIdx);
+        string bmpFilepath = getBmpFilepath("bullets");
+        SDL_FRect* selection = getSelection("bullets", name);
+        GameObject bullet = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        bullet.assignScript(generateBulletScript(name, targetId));
+        mBullets ~= bullet;
+        mGameObjects ~= bullet;
+    }
+
+    /* SCRIPT GENERATERS */
+
+    BalloonScript generateBalloonScript(string name, Path path) {
+        BalloonInfo info = cast(BalloonInfo) mApp.getInfo("balloons", name);
+        return new BalloonScript(path, info);
+    }
+
+    TowerScript generateTowerScript(string name) {
+        TowerInfo info = cast(TowerInfo) mApp.getInfo("towers", name); 
+        return mTowerScripts[info.mScript]();
+    }
+
+    BulletScript generateBulletScript(string name, size_t targetId) {
+        BulletInfo info = cast(BulletInfo) mApp.getInfo("bullets", name);
+        return new BulletScript(info, targetId);
+    }
+
+    string getBmpFilepath(string category) { return mApp.getTileSet(category).getBmpFilepath(); }
+
+    SDL_FRect* getSelection(string category, string name) {
+        return mApp.getTileSet(category).getSelection(mApp.getIdx(category, name));
     }
 
     GameObject getNearestBalloon(Vec2f position, float range) {
@@ -252,14 +275,12 @@ class GameplayScene : Scene {
         queueRemoval(bullet);
     }
 
-    void spawnBullet(Vec2f startPos, GameObject target) {
-        if (target is null) {
-            return;
-        }
-        GameObject bullet = makeSprite("bullet", "./assets/images/bullet_16x16.bmp", startPos.x, startPos.y, 16, 16);
-        bullet.assignScript(new BulletScript(this, target.getId()));
-        mBullets ~= bullet;
-        mGameObjects ~= bullet;
+    void spawnBullet(GameObject tower, GameObject target) {
+        auto towerTransform = cast(TransformComponent)(tower.getComponent!(ComponentType.TRANSFORM)());
+        Vec2f towerPos = towerTransform.getPos();
+        TowerInfo towerInfo = cast(TowerInfo) mApp.getInfo("towers", tower.getName());
+        string bullet = towerInfo.mBullet;
+        makeBullet(mApp.getIdx("bullets", bullet), towerPos.x, towerPos.y, 16, 16, target.getId());
     }
 
     GameObject getBalloonById(size_t id) {
@@ -280,12 +301,12 @@ class GameplayScene : Scene {
 
     private:
     // makes a generic sprite 
-    GameObject makeSprite(string name, string texturePath, float x, float y, float w, float h) {
+    GameObject makeSprite(string name, string texturePath, float x, float y, float w, float h, SDL_FRect* selection = null) {
         writeln("Creating ", name, " GameObject");
-        GameObject go = new GameObject(this);
+        GameObject go = new GameObject(this, name);
         writeln(name, " GameObject created succesfully with id ", go.getId());
         go.addComponent!(ComponentType.TRANSFORM)(new TransformComponent(x, y, w, h));
-        go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(mRenderer, texturePath));
+        go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(mRenderer, texturePath, selection));
         return go;
     }
 

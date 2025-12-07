@@ -38,7 +38,7 @@ class GameplayCanvas : TilemapCanvas {
             if (event.button.button == SDL_BUTTON_LEFT) {
                 int selectedTile = mGameplayEditor.getSelectedTile();
                 if (selectedTile != -1) {
-                    placeTower(cast(float)event.button.x, cast(float)event.button.y);
+                    placeTower(selectedTile, cast(float)event.button.x, cast(float)event.button.y);
                 }
             }
         }
@@ -51,7 +51,7 @@ class GameplayCanvas : TilemapCanvas {
     }
 
     private:
-    void placeTower(float mouseX, float mouseY) {
+    void placeTower(int towerIdx, float mouseX, float mouseY) {
         if (mTilemap is null || mTowerOccupied.length == 0) {
             return;
         }
@@ -63,7 +63,7 @@ class GameplayCanvas : TilemapCanvas {
         }
         SDL_FPoint tileCenter = mTilemap.indicesToCoords(row, col);
         float towerSize = mTilemap.getTileSize();
-        mGameplayScene.makeTower(tileCenter.x, tileCenter.y, towerSize, towerSize);
+        mGameplayScene.makeTower(towerIdx, tileCenter.x, tileCenter.y, towerSize, towerSize);
         mTowerOccupied[row][col] = true;
     }
 

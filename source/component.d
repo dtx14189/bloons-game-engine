@@ -60,10 +60,12 @@ class TransformComponent : IComponent {
 class TextureComponent : IComponent {
     SDL_Renderer* mRenderer;
     string mBitmapFilepath;
+    SDL_FRect* mSelection;
 
-    this(SDL_Renderer* renderer, string bitmapFilepath) {
+    this(SDL_Renderer* renderer, string bitmapFilepath, SDL_FRect* selection = null) {
         mRenderer = renderer;
         mBitmapFilepath = bitmapFilepath;
+        mSelection = selection;
     }
 
     override void update() { return; }
@@ -71,6 +73,6 @@ class TextureComponent : IComponent {
         GameObject go = GameObject.getGameObject(mOwner); // Retrieve the GameObject owner
         auto transform = cast(TransformComponent)(go.getComponent!(ComponentType.TRANSFORM)());
         SDL_Texture* texture = ResourceManager.getInstance().loadImageResource(mRenderer, mBitmapFilepath);
-        SDL_RenderTexture(mRenderer, texture, null, transform.getRect());
+        SDL_RenderTexture(mRenderer, texture, mSelection, transform.getRect());
     }
 }

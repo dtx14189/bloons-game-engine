@@ -12,7 +12,7 @@ import std.container : DList;
 
 import utility.resourcemanager;
 
-struct TileSet {
+class TileSet {
     SDL_FRect[] mRectTiles; // rectangle storing a specific tile at an index
     string mBmpFilepath;
 
@@ -86,6 +86,9 @@ struct TileSet {
     bool isValidTile(int tileIdx) { 
         return (0 <= tileIdx && tileIdx < mRectTiles.length);
     }
+
+    string getBmpFilepath() { return mBmpFilepath; }
+    SDL_FRect* getSelection(int tileIdx) { return &mRectTiles[tileIdx]; }
 }
 
 class Tilemap {

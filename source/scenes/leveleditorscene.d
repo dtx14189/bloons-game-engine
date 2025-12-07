@@ -16,6 +16,7 @@ import editor.waveeditor;
 import scenes.scene;
 import utility.gui;
 import utility.tilemap;
+import gameapplication;
 
 enum EditorState {
     TILE_SELECTOR,
@@ -35,22 +36,17 @@ class LevelEditorScene : Scene {
     WaveEditor[int] mWaveEditors; // waveNo -> waveEditor, waveNo starts at 1
     WaveCanvas mWaveCanvas;
 
-    this(SDL_Renderer* renderer, string filepath) {
-        super(renderer);
+    this(GameApplication* app, SDL_Renderer* renderer, string filepath) {
+        super(app, renderer);
         writeln("LevelEditorScene constructor called");
         mReturnToMenu = false;
 
-        // Create tileset
-        writeln("Creating ground tileset...");
-        TileSet groundTileSet = TileSet("./assets/jsons/tilesets/ground.json");
-        writeln("Ground tileset created");
-
         // Create tilemap
         writeln("Creating tilemap...");
-        Tilemap tilemap = new Tilemap(mRenderer, groundTileSet);
+        Tilemap tilemap = new Tilemap(mRenderer, mApp.getTileSet("ground"));
         writeln("Tilemap created succesfully");
 
-        mTileSelectorEditor = new TileSelectorEditor(mRenderer, groundTileSet);
+        mTileSelectorEditor = new TileSelectorEditor(mRenderer, mApp.getTileSet("ground"));
         mTileSelectorCanvas = new TileSelectorCanvas(mRenderer, tilemap, mTileSelectorEditor);
         mTileSelectorEditor.setTilemap(mTileSelectorCanvas.getTilemap());
 
@@ -171,8 +167,7 @@ class LevelEditorScene : Scene {
     private:
     WaveEditor getWaveEditor(int waveNo) {
         if (waveNo !in mWaveEditors) {
-            WaveEditor waveEditor = new WaveEditor(mRenderer);
-            waveEditor.setTilemap(mWaveCanvas.getTilemap());
+            WaveEditor waveEditor = new WaveEditor(this, mRenderer);
             mWaveEditors[waveNo] = waveEditor;
         }
         return mWaveEditors[waveNo];

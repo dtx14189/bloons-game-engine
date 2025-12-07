@@ -2,11 +2,15 @@ module scenes.scene;
 
 import bindbc.sdl;
 
+import gameapplication;
+
 // Base class for all scenes
 class Scene {
+    GameApplication* mApp;
     SDL_Renderer* mRenderer;
 
-    this(SDL_Renderer* renderer) {
+    this(GameApplication* app, SDL_Renderer* renderer) {
+        mApp = app;
         mRenderer = renderer;
     }
 

@@ -24,8 +24,9 @@ class GameObject {
     IComponent[ComponentType] mComponents;
     IScript mScript;
     bool mIsAlive;
+    string mName;
 
-    this(GameplayScene s) {
+    this(GameplayScene s, string name) {
         mGameplayScene = s;
 
         // increment id and create mapping from id to GameObject
@@ -34,6 +35,7 @@ class GameObject {
         sGameObjects[mId] = this;
 
         mIsAlive = true;
+        mName = name;
     }
 
     void handleInput(SDL_Event event) {
@@ -79,6 +81,7 @@ class GameObject {
     }
     bool isAlive() { return mIsAlive; }
 
+    string getName() { return mName; }
     private:
     static size_t sGameObjectCount = 0;
     size_t mId;

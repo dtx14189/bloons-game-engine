@@ -1,0 +1,9 @@
+{
+    "filepath" : "./assets/images/bullets_16x16.bmp",
+    "format" : {
+        "width" : 16,
+        "height" : 16,
+        "tileWidth" : 16,
+        "tileHeight" : 16
+    }
+}

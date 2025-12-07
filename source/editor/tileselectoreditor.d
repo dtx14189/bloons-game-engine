@@ -12,7 +12,7 @@ import utility.tilemap;
 import utility.palette;
 
 class TileSelectorEditor : Editor {
-    Tilemap* mTilemap; // reference to current tilemap on canvas
+    Tilemap mTilemap; // reference to current tilemap on canvas
 
     Palette mPalette;
 
@@ -150,7 +150,7 @@ class TileSelectorEditor : Editor {
     bool shouldSaveMap() { return mSaveMap != -1; }
     int getMapToSave() { return mSaveMap; }
 
-    void setTilemap(Tilemap* tilemap) { mTilemap = tilemap; }
+    void setTilemap(Tilemap tilemap) { mTilemap = tilemap; }
 
     void reset() {
         mSelectedWave = -1;

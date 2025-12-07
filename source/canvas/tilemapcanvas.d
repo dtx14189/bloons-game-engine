@@ -50,7 +50,7 @@ abstract class TilemapCanvas {
         }
     }
 
-    Tilemap* getTilemap() { return &mTilemap; }
+    Tilemap getTilemap() { return mTilemap; }
     
     void save(string filepath) {
         mTilemap.save(filepath);
