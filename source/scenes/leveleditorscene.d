@@ -46,7 +46,7 @@ class LevelEditorScene : Scene {
         Tilemap tilemap = new Tilemap(mRenderer, mApp.getTileSet("ground"));
         writeln("Tilemap created succesfully");
 
-        mTileSelectorEditor = new TileSelectorEditor(mRenderer, mApp.getTileSet("ground"));
+        mTileSelectorEditor = new TileSelectorEditor(this, mRenderer, mApp.getTileSet("ground"));
         mTileSelectorCanvas = new TileSelectorCanvas(mRenderer, tilemap, mTileSelectorEditor);
         mTileSelectorEditor.setTilemap(mTileSelectorCanvas.getTilemap());
 

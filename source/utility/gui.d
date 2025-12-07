@@ -47,6 +47,58 @@ struct Button {
     }
 }
 
+class Popup {
+    SDL_FRect mRect;
+    string mMessage;
+    Button mCloseButton;
+    bool mClose;
+
+    this(string message, float x, float y, float w, float h) {
+        mRect = SDL_FRect(x, y, w, h);
+        mMessage = message;
+
+        float buttonX = x + w - 60;
+        float buttonY = y + 10;
+        float buttonW = 50;
+        float buttonH = 15;
+        mCloseButton = Button(ButtonType.EXIT, buttonX, buttonY, buttonW, buttonH, "CLOSE");
+    }
+
+    void handleInput(SDL_Event event) {
+        switch (event.type) {
+            case SDL_EVENT_MOUSE_MOTION:
+                float mouseX = event.motion.x;
+                float mouseY = event.motion.y;
+                mCloseButton.mIsHovered = mCloseButton.contains(mouseX, mouseY);
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                    float mouseX = event.button.x;
+                    float mouseY = event.button.y;
+                    if (mCloseButton.contains(mouseX, mouseY)) {
+                        mClose = true;
+                    }
+                }
+                break;
+            default: break;
+        }
+    }
+
+    void render(SDL_Renderer* renderer) {
+        SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_RenderFillRect(renderer, &mRect);
+
+        float textScale = 1.0;
+        float textX = mRect.x + mRect.w/2 - getTextWidth(mMessage, textScale)/2;
+        float textY = mRect.y + mRect.h/2 - 5.0;
+        SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
+        TextRenderer.renderText(renderer, mMessage, textX, textY, textScale);
+        mCloseButton.render(renderer, textScale);
+    }
+
+    bool shouldClose() { return mClose; }
+}
+
 void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h, int thickness, ubyte r, ubyte g, ubyte b) {
     SDL_FRect left = SDL_FRect(x, y, thickness, h);
     SDL_FRect top = SDL_FRect(x + thickness, y, w - 2 * thickness, thickness);

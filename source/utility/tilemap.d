@@ -340,6 +340,10 @@ class Tilemap {
             }
         }
         
+        if (numComponents == 0) {
+            return false;
+        }
+        
         for (int id = 0; id < numComponents; ++id) {
             // checks validity of a componennt (or path)
             // looking for a a tile on the left edge, and a tile on the right edge

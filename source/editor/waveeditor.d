@@ -54,6 +54,8 @@ struct Segment {
 }
 
 class WaveEditor : Editor {
+    const int mSegmentLimit = 20;
+
     LevelEditorScene mScene;
 
     Button[] mButtons;
@@ -134,59 +136,15 @@ class WaveEditor : Editor {
 
             foreach (ref button ; mButtons) {
                 button.mIsHovered = button.contains(mouseX, mouseY);
+                if (button.mType == ButtonType.SEGMENT) {
+                    button.mIsHovered |= (button.mNum == mSelectedSegment);
+                }
             }
         } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
             if (event.button.button == SDL_BUTTON_LEFT) {
                 float mouseX = event.button.x;
                 float mouseY = event.button.y;
-
-                foreach (ref button ; mButtons) {
-                    if (button.contains(mouseX, mouseY)) { // button clicked
-                        if (isComplete()) { // path for wave is finished and valid
-                            switch (button.mType) {
-                                case ButtonType.EXIT:
-                                    mReturnToTileSelectorEditor = true;
-                                    break;
-                                default:
-                            }
-                        }
-                        if (mSelectedSegment != -1) { // a segment is selected
-                            int factor = 1;
-                            switch (button.mType) {
-                                case ButtonType.DECREMENT:
-                                    factor = -1;
-                                    goto case ButtonType.INCREMENT;
-                                case ButtonType.INCREMENT:
-                                    if (button.mNum == -1) { // balloon cycling
-                                        TileSet balloonsTileSet = mScene.mApp.getTileSet("balloons");
-                                        int numColors = balloonsTileSet.getNumTiles();
-                                        int color = mSegments[mSelectedSegment].mColor;
-                                        color = cast(int) ((color + factor + numColors) % numColors);
-                                        mSegments[mSelectedSegment].mColor = color;
-                                    } else {
-                                        int delta = factor * pow(10, button.mNum);
-                                        int count = mSegments[mSelectedSegment].mCount;
-                                        if (count + delta >= 0 && count + delta < 100) {
-                                            mSegments[mSelectedSegment].mCount += delta;
-                                        }
-                                    }
-                                    break;
-                                default:
-                                    break;
-                            }
-                        }
-                        switch (button.mType) {
-                            case ButtonType.SEGMENT:
-                                mSelectedSegment = button.mNum;
-                                break;
-                            case ButtonType.ADD:
-                                mSegments[cast(int)mSegments.length + 1] = Segment();
-                                addSegmentButton();
-                                break;
-                            default:
-                        }
-                    }
-                }
+                handleMouseClick(mouseX, mouseY);
             }
         }
     }
@@ -229,8 +187,14 @@ class WaveEditor : Editor {
         }
     }
 
-    void addSegmentButton() {
+    void addSegment() {
         int numSegments = cast(int) mSegments.length;
+        if (numSegments >= mSegmentLimit) {
+            return;
+        }
+        numSegments += 1;
+        mSegments[numSegments] = Segment();
+
         writeln("Adding button for segment ", numSegments);
         float margin = 20;
         float startX = mRect.x + margin;
@@ -280,12 +244,65 @@ class WaveEditor : Editor {
     // checks if path is complete
     bool isComplete() {
         if (mPath.isEmpty()) {
-            return true;
+            return false;
         }
 
         Vec2f endLoc = mPath.getEndLoc();
         Tilemap tilemap = mScene.mCurrentCanvas.getTilemap();
         SDL_Point endRowCol = tilemap.coordsToIndices(endLoc.x, endLoc.y);
         return tilemap.isValidEndPos(endRowCol.x, endRowCol.y);
+    }
+
+    void handleMouseClick(float mouseX, float mouseY) {
+        foreach (ref button ; mButtons) {
+            if (button.contains(mouseX, mouseY)) { // button clicked
+                clickButton(button);
+            }
+        }
+    }
+
+    void clickButton(ref Button button) {
+        switch (button.mType) {
+            case ButtonType.EXIT:
+                if (isComplete()) { // path for wave is finished and valid
+                    mReturnToTileSelectorEditor = true;
+                } else {
+                    mScene.mApp.createPopup("EMPTY PATH OR INVALID PATH");
+                }
+                break;
+            case ButtonType.DECREMENT:
+                if (mSelectedSegment != -1) {
+                    incrementDecrement(button, -1);
+                }
+                break;
+            case ButtonType.INCREMENT:
+                if (mSelectedSegment != -1) {
+                    incrementDecrement(button, 1);
+                }
+                break;
+            case ButtonType.SEGMENT:
+                mSelectedSegment = button.mNum;
+                break;
+            case ButtonType.ADD:
+                addSegment();
+                break;
+            default: break;
+        }
+    }
+
+    void incrementDecrement(ref Button button, int factor) {
+        if (button.mNum == -1) { // balloon cycling
+            TileSet balloonsTileSet = mScene.mApp.getTileSet("balloons");
+            int numColors = balloonsTileSet.getNumTiles();
+            int color = mSegments[mSelectedSegment].mColor;
+            color = cast(int) ((color + factor + numColors) % numColors);
+            mSegments[mSelectedSegment].mColor = color;
+        } else {
+            int delta = factor * pow(10, button.mNum);
+            int count = mSegments[mSelectedSegment].mCount;
+            if (count + delta >= 0 && count + delta < 100) {
+                mSegments[mSelectedSegment].mCount += delta;
+            }
+        }
     }
 }

@@ -51,11 +51,12 @@ class BalloonScript : IScript {
         }
 
         if (!go.isAlive) {
+            go.getScene().modifyMoney(1);
             popped();
         }        
     }
 
-    // logic for when the balloon is hit by a bullet
+    // logic for when the balloon is popped
     void popped() {
         GameObject go = GameObject.getGameObject(mOwner);
         if (mInfo.mSplitColor !is null) { // destroy balloon

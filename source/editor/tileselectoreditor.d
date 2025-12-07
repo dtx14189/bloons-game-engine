@@ -6,12 +6,17 @@ import std.conv;
 import std.stdio : writeln;
 
 import editor.editor;
+import scenes.leveleditorscene;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
 import utility.palette;
 
 class TileSelectorEditor : Editor {
+    const int mWaveLimit = 20;
+
+    LevelEditorScene mScene;
+
     Tilemap mTilemap; // reference to current tilemap on canvas
 
     Palette mPalette;
@@ -21,8 +26,9 @@ class TileSelectorEditor : Editor {
     int mSelectedWave;
     int mSaveMap;
 
-    this(SDL_Renderer* renderer, TileSet tileSet) {
+    this(LevelEditorScene scene, SDL_Renderer* renderer, TileSet tileSet) {
         super(renderer);
+        mScene = scene;
 
         // Construct palette
         float margin = 40;
@@ -60,40 +66,24 @@ class TileSelectorEditor : Editor {
 
     override void handleInput(SDL_Event event) {
         mPalette.handleInput(event);
-        if (event.type == SDL_EVENT_MOUSE_MOTION) {
-            float mouseX = event.motion.x;
-            float mouseY = event.motion.y;
-            if (inBounds(mouseX, mouseY)) {
-                foreach (ref button ; mButtons) {
-                    button.mIsHovered = button.contains(mouseX, mouseY);
-                }
-            } 
-        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-            if (event.button.button == SDL_BUTTON_LEFT) {
-                float mouseX = event.button.x;
-                float mouseY = event.button.y;
-                foreach (ref button ; mButtons) {
-                    if (button.contains(mouseX, mouseY)) {
-                        if (mTilemap.isValid()) {
-                            switch (button.mType) {
-                                case ButtonType.MAP:
-                                    mSaveMap = button.mNum;
-                                    break;
-                                case ButtonType.WAVE:
-                                    mSelectedWave = button.mNum;
-                                    break;
-                                default:
-                            }
-                        } 
-                        switch (button.mType) {
-                            case ButtonType.ADD:
-                                addWaveButton();
-                                break;
-                            default:
-                        }
+        switch (event.type) {
+            case SDL_EVENT_MOUSE_MOTION:
+                float mouseX = event.motion.x;
+                float mouseY = event.motion.y;
+                if (inBounds(mouseX, mouseY)) {
+                    foreach (ref button ; mButtons) {
+                        button.mIsHovered = button.contains(mouseX, mouseY);
                     }
+                } 
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (event.button.button == SDL_BUTTON_LEFT) {
+                    float mouseX = event.button.x;
+                    float mouseY = event.button.y;
+                    handleMouseClick(mouseX, mouseY);
                 }
-            }
+                break;
+            default: break;
         }
     }
 
@@ -120,10 +110,13 @@ class TileSelectorEditor : Editor {
         TextRenderer.renderText(mRenderer, "WAVES", textX, textY);
 
         // Draw text 'SAVE'
-        TextRenderer.renderText(mRenderer, "SAVE", mRect.x + 10, mRect.y + mRect.h - 21);  
+        TextRenderer.renderText(mRenderer, "SAVE", mRect.x + 10, mRect.y + mRect.h - 20);  
     }
 
     void addWaveButton() {
+        if (mNumWaves >= mWaveLimit) {
+            return;
+        }
         mNumWaves += 1;
         writeln("Adding button for wave ", mNumWaves);
         float margin = 20;
@@ -162,5 +155,36 @@ class TileSelectorEditor : Editor {
     bool inBounds(float x, float y) {
         return (mRect.x <= x && x < mRect.x + mRect.w 
                 && mRect.y <= y && y < mRect.y + mRect.h);
+    }
+
+    void handleMouseClick(float mouseX, float mouseY) {
+        foreach (ref button ; mButtons) {
+            if (button.contains(mouseX, mouseY)) { // button clicked
+                clickButton(button);
+            }
+        }
+    }
+
+    void clickButton(ref Button button) {
+        switch (button.mType) {
+            case ButtonType.MAP:
+                if (mTilemap.isValid()) {
+                    mSaveMap = button.mNum;
+                } else {
+                    mScene.mApp.createPopup("NO PATH OR INVALID TILEMAP");
+                }
+                break;
+            case ButtonType.WAVE:
+                if (mTilemap.isValid()) {
+                    mSelectedWave = button.mNum;
+                } else {
+                    mScene.mApp.createPopup("NO PATH OR INVALID TILEMAP");
+                }
+                break;
+            case ButtonType.ADD:
+                addWaveButton();
+                break;
+            default: break;
+        }
     }
 }

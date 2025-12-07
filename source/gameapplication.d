@@ -16,6 +16,7 @@ import scenes.leveleditorscene;
 import utility.tilemap;
 import utility.path;
 import utility.info;
+import utility.gui;
 
 enum GameState {
     MAIN_MENU,
@@ -45,6 +46,8 @@ struct GameApplication {
     bool mGameRunning;
     int mSelectedMap;
 
+    Popup mPopup;
+
     this(string title, string[] args) {
         mWindow = SDL_CreateWindow(title.toStringz, 640, 480, SDL_WINDOW_ALWAYS_ON_TOP);
         mRenderer = SDL_CreateRenderer(mWindow, null);
@@ -52,6 +55,8 @@ struct GameApplication {
         mGameRunning = true;
         mGameState = GameState.MAIN_MENU;
         mSelectedMap = -1;
+
+        mPopup = null;
         
         loadGameData(args[1]);
     }
@@ -134,8 +139,12 @@ struct GameApplication {
             }
 
             // Pass input to current scene
-            if (mCurrentScene !is null) {
-                mCurrentScene.handleInput(event);
+            if (mPopup is null) {
+                if (mCurrentScene !is null) {
+                    mCurrentScene.handleInput(event);
+                }
+            } else {
+                mPopup.handleInput(event);
             }
         }
     }
@@ -175,6 +184,12 @@ struct GameApplication {
                 switchToMainMenu();
             } 
         }
+
+        if (mPopup !is null) {
+            if (mPopup.shouldClose()) {
+                mPopup = null;
+            }
+        }
     }
 
     void render() {
@@ -183,6 +198,10 @@ struct GameApplication {
         
         if (mCurrentScene !is null) {
             mCurrentScene.render();
+        }
+
+        if (mPopup !is null) {
+            mPopup.render(mRenderer);
         }
         
         SDL_RenderPresent(mRenderer);
@@ -233,6 +252,14 @@ struct GameApplication {
     int getIdx(string category, string name) { return mNameToIdx[category][name]; }
     string getName(string category, int idx) { return mIdxToName[category][idx]; }
     Info getInfo(string category, string name) { return mNameToInfo[category][name]; }
+
+    void createPopup(string message) {
+        float w = 400;
+        float h = 200;
+        float x = 320 - w/2;
+        float y = 240 - h/2;
+        mPopup = new Popup(message, x, y, w, h);
+    }
 
     private:
     void mapIdxName(string category, int idx, string name) {
