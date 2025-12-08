@@ -39,6 +39,8 @@ private:
         SDL_SetSurfaceColorKey(surface, true, colorKey);
         SDL_Texture* texture = SDL_CreateTextureFromSurface(renderer, surface);
         SDL_DestroySurface(surface);
+        // Use nearest-neighbor scaling to avoid seams between tiles
+        SDL_SetTextureScaleMode(texture, SDL_SCALEMODE_NEAREST);
         return texture;
     }
 }
