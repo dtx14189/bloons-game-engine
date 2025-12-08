@@ -1,5 +1,9 @@
 {
-    "filepath" : "./assets/images/towers_32x32.bmp",
+    "filepaths" : [
+        "./assets/images/tower_1.bmp",
+        "./assets/images/tower_2.bmp",
+        "./assets/images/tower_3.bmp"
+    ],
     "format" : {
         "width" : 32,
         "height" : 32,

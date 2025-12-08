@@ -24,6 +24,18 @@
             "bullet" : "circle",
             "script" : "simple",
             "cost" : 20
+        },
+        "fast" : {
+            "tileIdx" : 1,
+            "bullet" : "circle",
+            "script" : "fast",
+            "cost" : 25
+        },
+        "sniper" : {
+            "tileIdx" : 2,
+            "bullet" : "circle",
+            "script" : "sniper",
+            "cost" : 40
         }
     }, 
     "bullets" : {

@@ -14,7 +14,10 @@ import utility.resourcemanager;
 
 class TileSet {
     SDL_FRect[] mRectTiles; // rectangle storing a specific tile at an index
-    string mBmpFilepath;
+    string mBmpFilepath; // default spritesheet filepath (for single-sheet mode)
+    string[] mTileBmpFilepaths; // optional per-tile filepaths (multi-file or sheet-expanded)
+    int mTileWidth;
+    int mTileHeight;
 
     this(string jsonFilepath) {
         loadTileSetData(jsonFilepath);
@@ -24,21 +27,50 @@ class TileSet {
         auto myFile = File(jsonFilepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto jsn = parseJSON(jsonFileContents);
+        
+        // Clear any existing data
+        mRectTiles.length = 0;
+        mTileBmpFilepaths.length = 0;
 
-        mBmpFilepath = jsn["filepath"].str;
-
-        int sheetWidth = cast(int) jsn["format"]["width"].integer;
-        int sheetHeight = cast(int) jsn["format"]["height"].integer;
+        // Common format information
         int sheetTileWidth = cast(int) jsn["format"]["tileWidth"].integer;
         int sheetTileHeight = cast(int) jsn["format"]["tileHeight"].integer;
-        int sheetRows = sheetHeight / sheetTileHeight;
-        int sheetCols = sheetWidth / sheetTileWidth;
+        mTileWidth = sheetTileWidth;
+        mTileHeight = sheetTileHeight;
 
-        for (int i = 0; i < sheetRows; ++i) {
-            for (int j = 0; j < sheetCols; ++j) {
-                float selectX = j * sheetTileWidth;
-                float selectY = i * sheetTileHeight;
-                mRectTiles ~= SDL_FRect(selectX, selectY, sheetTileWidth, sheetTileHeight);
+        // Support two modes:
+        // 1) Single spritesheet (original behavior) with "filepath" and width/height
+        // 2) Multi-file tileset with "filepaths" (each tile is its own BMP)
+        if ("filepaths" in jsn) {
+            // Multi-file mode: each entry in "filepaths" is a separate tile image.
+            foreach (ref fileVal ; jsn["filepaths"].array) {
+                string filepath = fileVal.str;
+                mTileBmpFilepaths ~= filepath;
+                // Entire image is the tile
+                mRectTiles ~= SDL_FRect(0, 0, sheetTileWidth, sheetTileHeight);
+            }
+
+            // Use the first filepath as the default (for backwards compatibility with callers
+            // that only care about a representative spritesheet path).
+            if (mTileBmpFilepaths.length > 0) {
+                mBmpFilepath = mTileBmpFilepaths[0];
+            }
+        } else {
+            // Original single-spritesheet mode
+            mBmpFilepath = jsn["filepath"].str;
+
+            int sheetWidth = cast(int) jsn["format"]["width"].integer;
+            int sheetHeight = cast(int) jsn["format"]["height"].integer;
+            int sheetRows = sheetHeight / sheetTileWidth;
+            int sheetCols = sheetWidth / sheetTileWidth;
+
+            for (int i = 0; i < sheetRows; ++i) {
+                for (int j = 0; j < sheetCols; ++j) {
+                    float selectX = j * sheetTileWidth;
+                    float selectY = i * sheetTileHeight;
+                    mRectTiles ~= SDL_FRect(selectX, selectY, sheetTileWidth, sheetTileHeight);
+                    mTileBmpFilepaths ~= mBmpFilepath;
+                }
             }
         }
     }
@@ -59,7 +91,14 @@ class TileSet {
         SDL_FRect selection = mRectTiles[tileIdx];
         SDL_FRect location = SDL_FRect(x, y, tileSize, tileSize);
         
-        SDL_Texture* tex = ResourceManager.getInstance().loadImageResource(renderer, mBmpFilepath);
+        // Choose the appropriate filepath for this tile. If we have per-tile
+        // filepaths, use them; otherwise, fall back to the single spritesheet.
+        string filepath = mBmpFilepath;
+        if (tileIdx >= 0 && tileIdx < mTileBmpFilepaths.length) {
+            filepath = mTileBmpFilepaths[tileIdx];
+        }
+
+        SDL_Texture* tex = ResourceManager.getInstance().loadImageResource(renderer, filepath);
         if (tex is null) {
             static bool warned = false;
             if (!warned) {
@@ -87,7 +126,18 @@ class TileSet {
         return (0 <= tileIdx && tileIdx < mRectTiles.length);
     }
 
+    // Returns the default spritesheet filepath (for categories that use a single sheet).
     string getBmpFilepath() { return mBmpFilepath; }
+
+    // Returns the filepath for a specific tile. In single-sheet mode, this is
+    // just the spritesheet; in multi-file mode, this is the per-tile BMP.
+    string getTileBmpFilepath(int tileIdx) {
+        if (tileIdx >= 0 && tileIdx < mTileBmpFilepaths.length) {
+            return mTileBmpFilepaths[tileIdx];
+        }
+        return mBmpFilepath;
+    }
+
     SDL_FRect* getSelection(int tileIdx) { return &mRectTiles[tileIdx]; }
 }
 

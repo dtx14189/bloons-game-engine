@@ -16,6 +16,8 @@ import scripts.balloon;
 import scripts.tower;
 import scripts.bullet;
 import scripts.towers.simple;
+import scripts.towers.fast;
+import scripts.towers.sniper;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
@@ -100,6 +102,8 @@ class GameplayScene : Scene {
         
         // "hard-coded" deliberately, add tower scripts here
         mTowerScripts["simple"] = () => new SimpleTowerScript();
+        mTowerScripts["fast"] = () => new FastTowerScript();
+        mTowerScripts["sniper"] = () => new SniperTowerScript();
 
         loadSceneData(filepath); 
     }
@@ -219,8 +223,12 @@ class GameplayScene : Scene {
 
     void makeTower(int towerIdx, float x, float y, float w, float h) {
         string name = mApp.getName("towers", towerIdx);
-        string bmpFilepath = getBmpFilepath("towers");
-        SDL_FRect* selection = getSelection("towers", name);
+
+        // For towers, allow each tile to have its own BMP (e.g., tower_1.bmp, tower_2.bmp, ...).
+        auto tileSet = mApp.getTileSet("towers");
+        string bmpFilepath = tileSet.getTileBmpFilepath(towerIdx);
+        SDL_FRect* selection = tileSet.getSelection(towerIdx);
+
         GameObject tower = makeSprite(name, bmpFilepath, x, y, w, h, selection);
         tower.assignScript(generateTowerScript(name));
         mTowers ~= tower;
