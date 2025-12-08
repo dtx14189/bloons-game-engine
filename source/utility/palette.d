@@ -7,7 +7,8 @@ import std.math;
 import utility.tilemap;
 import utility.gui;
 
-struct Palette {
+struct Palette
+{
     SDL_Renderer* mRenderer;
     TileSet mTileSet;
     int mTileSize;
@@ -20,8 +21,9 @@ struct Palette {
     int mSelectedTile;
     int mHoveredRow; // -1 if no hovered row
     int mHoveredCol; // -1 if no hoveredCol
-    
-    this(SDL_Renderer* renderer, TileSet tileSet, float x, float y, float w, float h) {
+
+    this(SDL_Renderer* renderer, TileSet tileSet, float x, float y, float w, float h)
+    {
         mRenderer = renderer;
         mTileSet = tileSet;
         mTileSize = 40;
@@ -30,7 +32,8 @@ struct Palette {
         mRows = cast(int)(mRect.h) / mTileSize;
         mCols = cast(int)(mRect.w) / mTileSize;
 
-        for (int i = 0; i < mTileSet.getNumTiles(); ++i) {
+        for (int i = 0; i < mTileSet.getNumTiles(); ++i)
+        {
             int row = i / mCols;
             int col = i % mCols;
             float tileX = mRect.x + col * mTileSize;
@@ -43,60 +46,76 @@ struct Palette {
         mHoveredCol = -1;
     }
 
-    void handleInput(SDL_Event event) {
-        if (event.type == SDL_EVENT_MOUSE_MOTION) {
+    void handleInput(SDL_Event event)
+    {
+        if (event.type == SDL_EVENT_MOUSE_MOTION)
+        {
             mHoveredRow = -1;
             mHoveredCol = -1;
 
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
-            if (inBounds(mouseX, mouseY)) {
+            if (inBounds(mouseX, mouseY))
+            {
                 mHoveredRow = cast(int)(floor((mouseY - mRect.y) / mTileSize));
                 mHoveredCol = cast(int)(floor((mouseX - mRect.x) / mTileSize));
                 int hoveredTileIdx = mHoveredRow * mCols + mHoveredCol;
-                if (mHoveredRow < 0 || mHoveredCol < 0 || !mTileSet.isValidTile(hoveredTileIdx)) {
+                if (mHoveredRow < 0 || mHoveredCol < 0 || !mTileSet.isValidTile(hoveredTileIdx))
+                {
                     mHoveredRow = -1;
                     mHoveredCol = -1;
                 }
             }
-        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-            if (event.button.button == SDL_BUTTON_LEFT) {
-                if (mHoveredRow != -1 && mHoveredCol != -1) {
+        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+        {
+            if (event.button.button == SDL_BUTTON_LEFT)
+            {
+                if (mHoveredRow != -1 && mHoveredCol != -1)
+                {
                     mSelectedTile = mHoveredRow * mCols + mHoveredCol;
                 }
             }
         }
     }
 
-    void render() {
+    void render()
+    {
         // Render palette
-        foreach (tileIdx, loc ; mTileToPaletteLoc) {
+        foreach (tileIdx, loc; mTileToPaletteLoc)
+        {
             mTileSet.renderTile(mRenderer, tileIdx, loc.x, loc.y, loc.w);
         }
 
         // Draw border around hovered tile
-        if (mHoveredRow != -1 && mHoveredCol != -1) {
+        if (mHoveredRow != -1 && mHoveredCol != -1)
+        {
             int hoveredTile = mHoveredRow * mCols + mHoveredCol;
             SDL_FRect loc = mTileToPaletteLoc[hoveredTile];
             drawRect(mRenderer, loc.x, loc.y, loc.w, loc.h, 2, 0, 255, 255);
         }
 
         // Draw border around selected tile
-        if (mSelectedTile in mTileToPaletteLoc) {
+        if (mSelectedTile in mTileToPaletteLoc)
+        {
             SDL_FRect loc = mTileToPaletteLoc[mSelectedTile];
             drawRect(mRenderer, loc.x, loc.y, loc.w, loc.h, 2, 255, 0, 0);
         }
     }
 
-    int getSelectedTile() { return mSelectedTile; }
+    int getSelectedTile()
+    {
+        return mSelectedTile;
+    }
 
-    void reset() {
+    void reset()
+    {
         mSelectedTile = -1;
     }
 
-    private:
-    bool inBounds(float x, float y) {
-        return (mRect.x <= x && x < mRect.x + mRect.w 
-                && mRect.y <= y && y < mRect.y + mRect.h);
+private:
+    bool inBounds(float x, float y)
+    {
+        return (mRect.x <= x && x < mRect.x + mRect.w && mRect.y <= y && y < mRect.y + mRect.h);
     }
 }

@@ -20,19 +20,22 @@ import utility.vec2;
 
 // Multiple segments compose a wave
 // Segments are a balloon color & number of balloons
-struct Segment {
+struct Segment
+{
     int mColor = 0;
     int mCount = 0;
 
-    this(int color, int count) {
+    this(int color, int count)
+    {
         mColor = color;
         mCount = count;
     }
 
-    void render(SDL_Renderer* renderer, TileSet balloonsTileSet, float x, float y) {
+    void render(SDL_Renderer* renderer, TileSet balloonsTileSet, float x, float y)
+    {
         // render color
         float balloonSize = 60;
-        balloonsTileSet.renderTile(renderer, mColor, x - balloonSize/2, y - 20, balloonSize);
+        balloonsTileSet.renderTile(renderer, mColor, x - balloonSize / 2, y - 20, balloonSize);
 
         float scale = 4.0;
 
@@ -47,14 +50,16 @@ struct Segment {
         float unitTextX = x + scale;
         float unitTextY = y + 100;
         TextRenderer.renderText(renderer, unitDigit.to!string, unitTextX, unitTextY, scale);
-    }  
+    }
 
-    int[] convertToArray() {
+    int[] convertToArray()
+    {
         return [mColor, mCount];
     }
 }
 
-class WaveEditor : Editor {
+class WaveEditor : Editor
+{
     const int mSegmentLimit = 20;
 
     Button[] mButtons;
@@ -66,7 +71,8 @@ class WaveEditor : Editor {
     Segment[int] mSegments;
     int mSelectedSegment;
 
-    this(Scene scene, SDL_Renderer* renderer) {
+    this(Scene scene, SDL_Renderer* renderer)
+    {
         super(scene, renderer);
         mReturnToTileSelectorEditor = false;
 
@@ -77,7 +83,8 @@ class WaveEditor : Editor {
         createButtons();
     }
 
-    void createButtons() {
+    void createButtons()
+    {
         createExitButton();
         createAddSegmentButton();
         createModifyColorButtons();
@@ -85,61 +92,75 @@ class WaveEditor : Editor {
     }
 
     // back arrow button (to go back to tile selector)
-    void createExitButton() {
+    void createExitButton()
+    {
         mButtons ~= Button(ButtonType.EXIT, mRect.x + 10, mRect.y + 10, 20, 20, "<-");
     }
 
-    void createAddSegmentButton() {
+    void createAddSegmentButton()
+    {
         float addSegmentX = mRect.x + mRect.w / 2 + getTextWidth("SEGMENTS", 1.0) / 2 + 5;
         mButtons ~= Button(ButtonType.ADD, addSegmentX, mRect.y + 26, 18, 18, "+");
     }
 
-    void createModifyColorButtons() {
+    void createModifyColorButtons()
+    {
         float scale = 4.0;
         float size = 20;
         float margin = 10;
         float balloonWidth = 60;
         float balloonHeight = 60;
 
-        float leftX = mRect.x + mRect.w/2 - balloonWidth/2 - margin - size;
-        float rightX = mRect.x + mRect.w/2 + balloonWidth/2 + margin;
-        float y = mRect.y + mRect.h/2 + 10 + balloonHeight/2 - size/2;
+        float leftX = mRect.x + mRect.w / 2 - balloonWidth / 2 - margin - size;
+        float rightX = mRect.x + mRect.w / 2 + balloonWidth / 2 + margin;
+        float y = mRect.y + mRect.h / 2 + 10 + balloonHeight / 2 - size / 2;
         mButtons ~= Button(ButtonType.DECREMENT, leftX, y, size, size, "<", -1);
         mButtons ~= Button(ButtonType.INCREMENT, rightX, y, size, size, ">", -1);
     }
 
-    void createModifyCountButtons() {
+    void createModifyCountButtons()
+    {
         float scale = 4.0;
         float size = 20;
         float margin = 10;
 
-        float leftX = mRect.x + mRect.w/2 - (scale + getTextWidth("0", scale)/2) - size/2;
-        float rightX = mRect.x + mRect.w/2 + (scale + getTextWidth("0", scale)/2) - size/2;
-        float upperY = mRect.y + mRect.h/2 + 100;
-        float lowerY = mRect.y + mRect.h/2 + size + getTextHeight("0", scale) + 2 * margin + 100;
+        float leftX = mRect.x + mRect.w / 2 - (scale + getTextWidth("0", scale) / 2) - size / 2;
+        float rightX = mRect.x + mRect.w / 2 + (scale + getTextWidth("0", scale) / 2) - size / 2;
+        float upperY = mRect.y + mRect.h / 2 + 100;
+        float lowerY = mRect.y + mRect.h / 2 + size + getTextHeight("0", scale) + 2 * margin + 100;
         mButtons ~= Button(ButtonType.INCREMENT, leftX, upperY, size, size, "^", 1);
         mButtons ~= Button(ButtonType.INCREMENT, rightX, upperY, size, size, "^", 0);
         mButtons ~= Button(ButtonType.DECREMENT, leftX, lowerY, size, size, "v", 1);
         mButtons ~= Button(ButtonType.DECREMENT, rightX, lowerY, size, size, "v", 0);
     }
 
-    override void handleInput(SDL_Event event) {
-        if (event.type == SDL_EVENT_KEY_DOWN) { 
-            if (event.key.key == SDLK_BACKSPACE) { // backspace to delete the last point
+    override void handleInput(SDL_Event event)
+    {
+        if (event.type == SDL_EVENT_KEY_DOWN)
+        {
+            if (event.key.key == SDLK_BACKSPACE)
+            { // backspace to delete the last point
                 mPath.removeWaypoint();
             }
-        } else if (event.type == SDL_EVENT_MOUSE_MOTION) {
+        }
+        else if (event.type == SDL_EVENT_MOUSE_MOTION)
+        {
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
 
-            foreach (ref button ; mButtons) {
+            foreach (ref button; mButtons)
+            {
                 button.mIsHovered = button.contains(mouseX, mouseY);
-                if (button.mType == ButtonType.SEGMENT) {
+                if (button.mType == ButtonType.SEGMENT)
+                {
                     button.mIsHovered |= (button.mNum == mSelectedSegment);
                 }
             }
-        } else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN) {
-            if (event.button.button == SDL_BUTTON_LEFT) {
+        }
+        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
+        {
+            if (event.button.button == SDL_BUTTON_LEFT)
+            {
                 float mouseX = event.button.x;
                 float mouseY = event.button.y;
                 handleMouseClick(mouseX, mouseY);
@@ -147,11 +168,13 @@ class WaveEditor : Editor {
         }
     }
 
-    override void update() {
+    override void update()
+    {
 
     }
-    
-    override void render() {
+
+    override void render()
+    {
         // Create a grey background
         SDL_SetRenderDrawColor(mRenderer, 80, 80, 80, SDL_ALPHA_OPAQUE);
         SDL_RenderFillRect(mRenderer, &mRect);
@@ -160,13 +183,16 @@ class WaveEditor : Editor {
         mPath.render(mRenderer);
 
         // Draw buttons
-        outer: foreach (ref button; mButtons) {
-            if (mSelectedSegment == -1) {
-                switch (button.mType) {
-                    case ButtonType.INCREMENT:
-                    case ButtonType.DECREMENT:
-                        continue outer;
-                    default:
+        outer: foreach (ref button; mButtons)
+        {
+            if (mSelectedSegment == -1)
+            {
+                switch (button.mType)
+                {
+                case ButtonType.INCREMENT:
+                case ButtonType.DECREMENT:
+                    continue outer;
+                default:
                 }
             }
             button.render(mRenderer, 1.0);
@@ -176,18 +202,22 @@ class WaveEditor : Editor {
         float textX = mRect.x + mRect.w / 2 - getTextWidth("SEGMENTS", 1.0) / 2;
         float textY = mRect.y + 30;
         TextRenderer.renderText(mRenderer, "SEGMENTS", textX, textY);
-       
+
         // Draw current segment editor
-        if (mSelectedSegment != -1) {
+        if (mSelectedSegment != -1)
+        {
             float centerX = mRect.x + mRect.w / 2;
             float centerY = mRect.y + mRect.h / 2;
-            mSegments[mSelectedSegment].render(mRenderer, mScene.mApp.getTileSet("balloons"), centerX, centerY+30);
+            mSegments[mSelectedSegment].render(mRenderer,
+                    mScene.mApp.getTileSet("balloons"), centerX, centerY + 30);
         }
     }
 
-    void addSegment() {
+    void addSegment()
+    {
         int numSegments = cast(int) mSegments.length;
-        if (numSegments >= mSegmentLimit) {
+        if (numSegments >= mSegmentLimit)
+        {
             return;
         }
         numSegments += 1;
@@ -206,116 +236,145 @@ class WaveEditor : Editor {
         float x = startX + col * (size + spacing);
         float y = startY + row * (size + spacing);
 
-        mButtons ~= Button(ButtonType.SEGMENT, x, y, size, size, numSegments.to!string, numSegments);
+        mButtons ~= Button(ButtonType.SEGMENT, x, y, size, size,
+                numSegments.to!string, numSegments);
         writeln("Succesfull added button for segment ", numSegments);
     }
 
-    bool shouldReturnToTileSelectorEditor() {
+    bool shouldReturnToTileSelectorEditor()
+    {
         return mReturnToTileSelectorEditor;
     }
 
-    void reset() {
+    void reset()
+    {
         mReturnToTileSelectorEditor = false;
     }
 
-    void clearPath() {
+    void clearPath()
+    {
         mPath = new Path();
     }
 
-    Path getPath() { return mPath; }
+    Path getPath()
+    {
+        return mPath;
+    }
 
-    string save(string filepath) { // filepath is ./assets/jsons/map/wave
+    string save(string filepath)
+    { // filepath is ./assets/jsons/map/wave
         // Add start and end to path if nonempty
         Path pathCopy = new Path();
-        if (!mPath.isEmpty()) {
+        if (!mPath.isEmpty())
+        {
             Vec2f start = mPath.getStartLoc();
             Vec2f end = mPath.getEndLoc();
             pathCopy.addPoint(start.x - 40, start.y);
-            for (size_t i = 0; i < mPath.numPoints(); ++i) {
+            for (size_t i = 0; i < mPath.numPoints(); ++i)
+            {
                 Vec2f pt = mPath.getPointLoc(i);
                 pathCopy.addPoint(pt.x, pt.y);
             }
             pathCopy.addPoint(end.x + 40, end.y);
         }
 
-        string pathFilepath = filepath~"/path.json";
+        string pathFilepath = filepath ~ "/path.json";
         pathCopy.save(pathFilepath);
 
-        string waveFilepath = filepath~"/wave.json";
+        string waveFilepath = filepath ~ "/wave.json";
         JSONValue j;
         j["path"] = JSONValue(pathFilepath);
 
         int[][] segments;
-        for (int segmentNo = 1; segmentNo <= mSegments.length; ++segmentNo) {
+        for (int segmentNo = 1; segmentNo <= mSegments.length; ++segmentNo)
+        {
             segments ~= mSegments[segmentNo].convertToArray();
         }
         j["segments"] = JSONValue(segments);
-        
+
         write(waveFilepath, j.toString);
         return waveFilepath;
     }
 
-    private:
+private:
     // checks if path is complete
-    bool isComplete() {
-        if (mPath.isEmpty()) {
+    bool isComplete()
+    {
+        if (mPath.isEmpty())
+        {
             return false;
         }
 
         Vec2f endLoc = mPath.getEndLoc();
-        Tilemap tilemap = (cast(LevelEditorScene)mScene).mCurrentCanvas.getTilemap();
+        Tilemap tilemap = (cast(LevelEditorScene) mScene).mCurrentCanvas.getTilemap();
         SDL_Point endRowCol = tilemap.coordsToIndices(endLoc.x, endLoc.y);
         return tilemap.isValidEndPos(endRowCol.x, endRowCol.y);
     }
 
-    void handleMouseClick(float mouseX, float mouseY) {
-        foreach (ref button ; mButtons) {
-            if (button.contains(mouseX, mouseY)) { // button clicked
+    void handleMouseClick(float mouseX, float mouseY)
+    {
+        foreach (ref button; mButtons)
+        {
+            if (button.contains(mouseX, mouseY))
+            { // button clicked
                 clickButton(button);
             }
         }
     }
 
-    void clickButton(ref Button button) {
-        switch (button.mType) {
-            case ButtonType.EXIT:
-                if (isComplete()) { // path for wave is finished and valid
-                    mReturnToTileSelectorEditor = true;
-                } else {
-                    mScene.mApp.createPopup("EMPTY PATH OR INVALID PATH");
-                }
-                break;
-            case ButtonType.DECREMENT:
-                if (mSelectedSegment != -1) {
-                    incrementDecrement(button, -1);
-                }
-                break;
-            case ButtonType.INCREMENT:
-                if (mSelectedSegment != -1) {
-                    incrementDecrement(button, 1);
-                }
-                break;
-            case ButtonType.SEGMENT:
-                mSelectedSegment = button.mNum;
-                break;
-            case ButtonType.ADD:
-                addSegment();
-                break;
-            default: break;
+    void clickButton(ref Button button)
+    {
+        switch (button.mType)
+        {
+        case ButtonType.EXIT:
+            if (isComplete())
+            { // path for wave is finished and valid
+                mReturnToTileSelectorEditor = true;
+            }
+            else
+            {
+                mScene.mApp.createPopup("EMPTY PATH OR INVALID PATH");
+            }
+            break;
+        case ButtonType.DECREMENT:
+            if (mSelectedSegment != -1)
+            {
+                incrementDecrement(button, -1);
+            }
+            break;
+        case ButtonType.INCREMENT:
+            if (mSelectedSegment != -1)
+            {
+                incrementDecrement(button, 1);
+            }
+            break;
+        case ButtonType.SEGMENT:
+            mSelectedSegment = button.mNum;
+            break;
+        case ButtonType.ADD:
+            addSegment();
+            break;
+        default:
+            break;
         }
     }
 
-    void incrementDecrement(ref Button button, int factor) {
-        if (button.mNum == -1) { // balloon cycling
+    void incrementDecrement(ref Button button, int factor)
+    {
+        if (button.mNum == -1)
+        { // balloon cycling
             TileSet balloonsTileSet = mScene.mApp.getTileSet("balloons");
             int numColors = balloonsTileSet.getNumTiles();
             int color = mSegments[mSelectedSegment].mColor;
-            color = cast(int) ((color + factor + numColors) % numColors);
+            color = cast(int)((color + factor + numColors) % numColors);
             mSegments[mSelectedSegment].mColor = color;
-        } else {
+        }
+        else
+        {
             int delta = factor * pow(10, button.mNum);
             int count = mSegments[mSelectedSegment].mCount;
-            if (count + delta >= 0 && count + delta < 100) {
+            if (count + delta >= 0 && count + delta < 100)
+            {
                 mSegments[mSelectedSegment].mCount += delta;
             }
         }

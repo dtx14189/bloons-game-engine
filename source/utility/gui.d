@@ -4,16 +4,28 @@ import bindbc.sdl;
 
 import utility.textrenderer;
 
-enum ButtonType { MAP, WAVE, SEGMENT, LEVEL_EDITOR, ADD, INCREMENT, DECREMENT, EXIT }
+enum ButtonType
+{
+    MAP,
+    WAVE,
+    SEGMENT,
+    LEVEL_EDITOR,
+    ADD,
+    INCREMENT,
+    DECREMENT,
+    EXIT
+}
 
-struct Button {
+struct Button
+{
     ButtonType mType;
     SDL_FRect mRect;
     string mText;
     bool mIsHovered;
     int mNum; // meaning depends on buttonType
 
-    this(ButtonType type, float x, float y, float w, float h, string text, int num = -1) {
+    this(ButtonType type, float x, float y, float w, float h, string text, int num = -1)
+    {
         mType = type;
         mRect = SDL_FRect(x, y, w, h);
         mText = text;
@@ -21,18 +33,22 @@ struct Button {
         mNum = num;
     }
 
-    bool contains(float x, float y) {
-        return x >= mRect.x && x <= mRect.x + mRect.w &&
-               y >= mRect.y && y <= mRect.y + mRect.h;
+    bool contains(float x, float y)
+    {
+        return x >= mRect.x && x <= mRect.x + mRect.w && y >= mRect.y && y <= mRect.y + mRect.h;
     }
 
-    void render(SDL_Renderer* renderer, float textScale) {
+    void render(SDL_Renderer* renderer, float textScale)
+    {
         // Button Rect
-        if (mIsHovered) {
+        if (mIsHovered)
+        {
             SDL_SetRenderDrawColor(renderer, 100, 200, 100, SDL_ALPHA_OPAQUE); // Green when hovered
             SDL_RenderFillRect(renderer, &mRect);
             drawRect(renderer, mRect.x, mRect.y, mRect.w, mRect.h, 4, 255, 255, 255); // thick border
-        } else {
+        }
+        else
+        {
             SDL_SetRenderDrawColor(renderer, 50, 100, 200, SDL_ALPHA_OPAQUE); // Blue
             SDL_RenderFillRect(renderer, &mRect);
             SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
@@ -47,13 +63,15 @@ struct Button {
     }
 }
 
-class Popup {
+class Popup
+{
     SDL_FRect mRect;
     string mMessage;
     Button mCloseButton;
     bool mClose;
 
-    this(string message, float x, float y, float w, float h) {
+    this(string message, float x, float y, float w, float h)
+    {
         mRect = SDL_FRect(x, y, w, h);
         mMessage = message;
 
@@ -64,42 +82,53 @@ class Popup {
         mCloseButton = Button(ButtonType.EXIT, buttonX, buttonY, buttonW, buttonH, "CLOSE");
     }
 
-    void handleInput(SDL_Event event) {
-        switch (event.type) {
-            case SDL_EVENT_MOUSE_MOTION:
-                float mouseX = event.motion.x;
-                float mouseY = event.motion.y;
-                mCloseButton.mIsHovered = mCloseButton.contains(mouseX, mouseY);
-                break;
-            case SDL_EVENT_MOUSE_BUTTON_DOWN:
-                if (event.button.button == SDL_BUTTON_LEFT) {
-                    float mouseX = event.button.x;
-                    float mouseY = event.button.y;
-                    if (mCloseButton.contains(mouseX, mouseY)) {
-                        mClose = true;
-                    }
+    void handleInput(SDL_Event event)
+    {
+        switch (event.type)
+        {
+        case SDL_EVENT_MOUSE_MOTION:
+            float mouseX = event.motion.x;
+            float mouseY = event.motion.y;
+            mCloseButton.mIsHovered = mCloseButton.contains(mouseX, mouseY);
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
+            if (event.button.button == SDL_BUTTON_LEFT)
+            {
+                float mouseX = event.button.x;
+                float mouseY = event.button.y;
+                if (mCloseButton.contains(mouseX, mouseY))
+                {
+                    mClose = true;
                 }
-                break;
-            default: break;
+            }
+            break;
+        default:
+            break;
         }
     }
 
-    void render(SDL_Renderer* renderer) {
+    void render(SDL_Renderer* renderer)
+    {
         SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderFillRect(renderer, &mRect);
 
         float textScale = 1.0;
-        float textX = mRect.x + mRect.w/2 - getTextWidth(mMessage, textScale)/2;
-        float textY = mRect.y + mRect.h/2 - 5.0;
+        float textX = mRect.x + mRect.w / 2 - getTextWidth(mMessage, textScale) / 2;
+        float textY = mRect.y + mRect.h / 2 - 5.0;
         SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
         TextRenderer.renderText(renderer, mMessage, textX, textY, textScale);
         mCloseButton.render(renderer, textScale);
     }
 
-    bool shouldClose() { return mClose; }
+    bool shouldClose()
+    {
+        return mClose;
+    }
 }
 
-void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h, int thickness, ubyte r, ubyte g, ubyte b) {
+void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h,
+        int thickness, ubyte r, ubyte g, ubyte b)
+{
     SDL_FRect left = SDL_FRect(x, y, thickness, h);
     SDL_FRect top = SDL_FRect(x + thickness, y, w - 2 * thickness, thickness);
     SDL_FRect right = SDL_FRect(x + w - thickness, y, thickness, h);
@@ -112,37 +141,42 @@ void drawRect(SDL_Renderer* renderer, float x, float y, float w, float h, int th
     SDL_RenderFillRect(renderer, &bottom);
 }
 
-void drawFilledRect(SDL_Renderer* renderer, float x, float y, float w, float h, ubyte r, ubyte g, ubyte b) {
+void drawFilledRect(SDL_Renderer* renderer, float x, float y, float w, float h,
+        ubyte r, ubyte g, ubyte b)
+{
     SDL_FRect rect = SDL_FRect(x, y, w, h);
     SDL_SetRenderDrawColor(renderer, r, g, b, SDL_ALPHA_OPAQUE);
     SDL_RenderFillRect(renderer, &rect);
 }
 
-void drawEsc(SDL_Renderer* renderer) {
+void drawEsc(SDL_Renderer* renderer)
+{
     // Draw ESC hint background
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
     SDL_FRect hintRect = SDL_FRect(10, 445, 140, 25);
     SDL_RenderFillRect(renderer, &hintRect);
-    
+
     // Draw hint border
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
     SDL_RenderRect(renderer, &hintRect);
-    
+
     // Draw text "PRESS ESC"
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
     TextRenderer.renderText(renderer, "PRESS ESC", 18, 451, 0.8);
 }
 
-float getTextWidth(string text, float scale) {
+float getTextWidth(string text, float scale)
+{
     float width = 0;
-    foreach (char c; text) {
+    foreach (char c; text)
+    {
         width += TextRenderer.getCharWidth(c, scale);
         width += 2 * scale; // spacing between characters
     }
     return width - 2 * scale;
 }
 
-float getTextHeight(string text, float scale) {
+float getTextHeight(string text, float scale)
+{
     return TextRenderer.getCharHeight('A', scale);
 }
-

@@ -8,7 +8,9 @@ import utility.vec2;
 import component;
 import gameobject;
 
-abstract class TowerScript : IScript {
-    abstract override void update() {}
+abstract class TowerScript : IScript
+{
+    abstract override void update()
+    {
+    }
 }
-

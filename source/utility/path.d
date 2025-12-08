@@ -13,141 +13,196 @@ import utility.gui;
 import utility.vec2;
 import utility.textrenderer;
 
-struct Point {
+struct Point
+{
     Vec2f mLoc;
     bool mDraw;
 
-    Vec2f getLoc() { return mLoc; }
-    float getX() { return mLoc.x; }
-    float getY() { return mLoc.y; }
-    bool isDraw() { return mDraw; }
+    Vec2f getLoc()
+    {
+        return mLoc;
+    }
 
-    static float distanceBetweenPoints(Point p1, Point p2) {
+    float getX()
+    {
+        return mLoc.x;
+    }
+
+    float getY()
+    {
+        return mLoc.y;
+    }
+
+    bool isDraw()
+    {
+        return mDraw;
+    }
+
+    static float distanceBetweenPoints(Point p1, Point p2)
+    {
         return distance!(Vec2f)(p1.mLoc, p2.mLoc);
     }
 }
 
 // a path is a sequence (list) of points
-class Path {
+class Path
+{
     Point[] mPoints;
 
-    this(string filepath = null) {
-        if (filepath !is null) {
+    this(string filepath = null)
+    {
+        if (filepath !is null)
+        {
             auto myFile = File(filepath, "r");
             auto jsonFileContents = myFile.byLine.joiner("\n");
             auto j = parseJSON(jsonFileContents);
 
-            foreach (coords ; j.array) {
+            foreach (coords; j.array)
+            {
                 addPoint(coords.array[0].floating, coords.array[1].floating);
             }
         }
-    } 
+    }
 
-    size_t numPoints() { return mPoints.length; }
+    size_t numPoints()
+    {
+        return mPoints.length;
+    }
 
-    void addWaypoint(float x, float y) {
-        if (Vec2f(x, y) == getEndLoc()) { // prohibit adding duplicate points
+    void addWaypoint(float x, float y)
+    {
+        if (Vec2f(x, y) == getEndLoc())
+        { // prohibit adding duplicate points
             return;
         }
         mPoints ~= Point(Vec2f(x, y), true);
     }
 
-    void addPoint(float x, float y) {
+    void addPoint(float x, float y)
+    {
         insertPoint(mPoints.length, x, y);
     }
 
-    void insertPoint(size_t idx, float x, float y) {
-        if (idx >= mPoints.length + 1) {
+    void insertPoint(size_t idx, float x, float y)
+    {
+        if (idx >= mPoints.length + 1)
+        {
             return;
         }
         mPoints.length += 1;
-        for (size_t i = mPoints.length - 1; i >= idx + 1; --i) {
-            mPoints[i] = mPoints[i-1];
+        for (size_t i = mPoints.length - 1; i >= idx + 1; --i)
+        {
+            mPoints[i] = mPoints[i - 1];
         }
         mPoints[idx] = Point(Vec2f(x, y), false);
     }
 
-    float distanceBetween(size_t idx1, size_t idx2) {
-        if (idx1 >= mPoints.length + 1 || idx2 >= mPoints.length + 1) {
+    float distanceBetween(size_t idx1, size_t idx2)
+    {
+        if (idx1 >= mPoints.length + 1 || idx2 >= mPoints.length + 1)
+        {
             return 0.0;
         }
         float dist = 0;
-        for (size_t i = idx1; i < idx2; ++i) {
-            dist += Point.distanceBetweenPoints(mPoints[i], mPoints[i+1]);
+        for (size_t i = idx1; i < idx2; ++i)
+        {
+            dist += Point.distanceBetweenPoints(mPoints[i], mPoints[i + 1]);
         }
         return dist;
     }
 
-    Vec2f getPointLoc(size_t pathIndex) {
-        if (pathIndex < 0 || pathIndex >= mPoints.length) {
+    Vec2f getPointLoc(size_t pathIndex)
+    {
+        if (pathIndex < 0 || pathIndex >= mPoints.length)
+        {
             return Vec2f(-1, -1);
         }
         return mPoints[pathIndex].getLoc();
     }
 
-    Vec2f getStartLoc() {
+    Vec2f getStartLoc()
+    {
         return getPointLoc(0);
     }
 
-    Vec2f getEndLoc() {
-        if (isEmpty()) {
+    Vec2f getEndLoc()
+    {
+        if (isEmpty())
+        {
             return Vec2f(-1, -1);
         }
         return mPoints[$ - 1].getLoc();
     }
 
-    void removeWaypoint() {
+    void removeWaypoint()
+    {
         removeBack();
-        while (!isEmpty() && !mPoints[$ - 1].isDraw()) { // clear out all non waypoints
+        while (!isEmpty() && !mPoints[$ - 1].isDraw())
+        { // clear out all non waypoints
             removeBack();
         }
     }
 
-    void removeBack() {
-        if (!isEmpty()) {
-            int len = cast(int)mPoints.length;
+    void removeBack()
+    {
+        if (!isEmpty())
+        {
+            int len = cast(int) mPoints.length;
             mPoints.remove(len - 1);
             mPoints.length = len - 1;
         }
     }
 
-    bool reachedEnd(size_t pathIndex) {
+    bool reachedEnd(size_t pathIndex)
+    {
         return (pathIndex >= mPoints.length);
     }
 
-    void render(SDL_Renderer* renderer) {
-        if (!isEmpty()) {
+    void render(SDL_Renderer* renderer)
+    {
+        if (!isEmpty())
+        {
             drawPoint(renderer, mPoints[0], 0, 255, 0); // green
-            for (int i = 1; i < mPoints.length; ++i) {
-                if (i + 1 == mPoints.length) { // last point in path
+            for (int i = 1; i < mPoints.length; ++i)
+            {
+                if (i + 1 == mPoints.length)
+                { // last point in path
                     drawPoint(renderer, mPoints[i], 255, 0, 0); // red
-                } else {
+                }
+                else
+                {
                     drawPoint(renderer, mPoints[i], 0, 0, 0);
                 }
                 SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-                SDL_RenderLine(renderer, mPoints[i-1].getX(), mPoints[i-1].getY(), mPoints[i].getX(), mPoints[i].getY());
+                SDL_RenderLine(renderer, mPoints[i - 1].getX(),
+                        mPoints[i - 1].getY(), mPoints[i].getX(), mPoints[i].getY());
             }
         }
     }
 
-    void save(string filepath) { // filepath is ./assets/jsons/map/wave/path.json
+    void save(string filepath)
+    { // filepath is ./assets/jsons/map/wave/path.json
         float[][] points;
-        for(int i = 0; i < mPoints.length; ++i) {
+        for (int i = 0; i < mPoints.length; ++i)
+        {
             points ~= [mPoints[i].getX(), mPoints[i].getY()];
         }
 
         JSONValue j = JSONValue(points);
-        
+
         write(filepath, j.toString);
     }
 
-    bool isEmpty() {
+    bool isEmpty()
+    {
         return mPoints.length == 0;
     }
 
-    private:
-    void drawPoint(SDL_Renderer* renderer, Point point, ubyte r, ubyte g, ubyte b) {
-        if (point.isDraw()) {
+private:
+    void drawPoint(SDL_Renderer* renderer, Point point, ubyte r, ubyte g, ubyte b)
+    {
+        if (point.isDraw())
+        {
             float x = point.getX() - 4;
             float y = point.getY() - 4;
             drawFilledRect(renderer, x, y, 8, 8, r, g, b);

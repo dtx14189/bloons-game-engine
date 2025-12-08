@@ -8,16 +8,19 @@ import scenes.gameplayscene;
 import scripts.script;
 import component;
 
-class GameObject {
+class GameObject
+{
     // Map of all game objects
     static GameObject[size_t] sGameObjects;
 
     // Retrieve a GameObject by Id
-    static GameObject getGameObject(size_t id) {
-        if (id in sGameObjects) {
+    static GameObject getGameObject(size_t id)
+    {
+        if (id in sGameObjects)
+        {
             return sGameObjects[id];
         }
-        assert(0, "GameObject "~id.to!string~" does not exist");
+        assert(0, "GameObject " ~ id.to!string ~ " does not exist");
     }
 
     GameplayScene mGameplayScene;
@@ -26,7 +29,8 @@ class GameObject {
     bool mIsAlive;
     string mName;
 
-    this(GameplayScene s, string name) {
+    this(GameplayScene s, string name)
+    {
         mGameplayScene = s;
 
         // increment id and create mapping from id to GameObject
@@ -38,51 +42,78 @@ class GameObject {
         mName = name;
     }
 
-    void handleInput(SDL_Event event) {
-         
+    void handleInput(SDL_Event event)
+    {
+
     }
 
-    void update() {
+    void update()
+    {
         mScript.update();
-        foreach (_, component ; mComponents) {
+        foreach (_, component; mComponents)
+        {
             component.update();
         }
     }
 
-    void render() {
-        foreach (_, component; mComponents) {
+    void render()
+    {
+        foreach (_, component; mComponents)
+        {
             component.render();
         }
     }
 
-    void assignScript(IScript script) {
+    void assignScript(IScript script)
+    {
         script.mOwner = mId;
         mScript = script;
     }
 
-    void addComponent(ComponentType T)(IComponent component) {
+    void addComponent(ComponentType T)(IComponent component)
+    {
         component.mOwner = mId;
         mComponents[T] = component;
     }
 
-    IComponent getComponent(ComponentType T)() {
-        if (T in mComponents) {
+    IComponent getComponent(ComponentType T)()
+    {
+        if (T in mComponents)
+        {
             return mComponents[T];
-        } else {
+        }
+        else
+        {
             return null;
         }
     }
-    
-    size_t getId() { return mId; }
-    GameplayScene getScene() { return mGameplayScene; }
 
-    void setAliveState(bool isAlive) {
+    size_t getId()
+    {
+        return mId;
+    }
+
+    GameplayScene getScene()
+    {
+        return mGameplayScene;
+    }
+
+    void setAliveState(bool isAlive)
+    {
         mIsAlive = isAlive;
     }
-    bool isAlive() { return mIsAlive; }
 
-    string getName() { return mName; }
-    private:
+    bool isAlive()
+    {
+        return mIsAlive;
+    }
+
+    string getName()
+    {
+        return mName;
+    }
+
+private:
     static size_t sGameObjectCount = 0;
     size_t mId;
 }

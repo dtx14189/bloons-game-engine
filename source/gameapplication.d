@@ -18,14 +18,16 @@ import utility.path;
 import utility.info;
 import utility.gui;
 
-enum GameState {
+enum GameState
+{
     MAIN_MENU,
     GAMEPLAY,
     LEVEL_EDITOR,
     QUIT
 }
 
-struct GameApplication {
+struct GameApplication
+{
     SDL_Window* mWindow;
     SDL_Renderer* mRenderer;
 
@@ -48,7 +50,8 @@ struct GameApplication {
 
     Popup mPopup;
 
-    this(string title, string[] args) {
+    this(string title, string[] args)
+    {
         mWindow = SDL_CreateWindow(title.toStringz, 640, 480, SDL_WINDOW_ALWAYS_ON_TOP);
         mRenderer = SDL_CreateRenderer(mWindow, null);
 
@@ -57,16 +60,18 @@ struct GameApplication {
         mSelectedMap = -1;
 
         mPopup = null;
-        
+
         loadGameData(args[1]);
     }
 
-    ~this() {
+    ~this()
+    {
         SDL_DestroyRenderer(mRenderer);
         SDL_DestroyWindow(mWindow);
     }
 
-    void loadGameData(string filepath) {
+    void loadGameData(string filepath)
+    {
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
@@ -75,7 +80,8 @@ struct GameApplication {
         loadSettings(j["settings"].str);
 
         // load tilesets
-        foreach (category, tilesetFilepath ; j["tilesets"].object) {
+        foreach (category, tilesetFilepath; j["tilesets"].object)
+        {
             mTileSets[category] = new TileSet(tilesetFilepath.str);
         }
 
@@ -86,32 +92,39 @@ struct GameApplication {
         // Level Editor
         mLevelEditorScene = new LevelEditorScene(&this, mRenderer, j["levelEditorScene"].str);
         // Gameplay
-        foreach (sceneNumber, sceneFilepath ; j["gameplayScenes"].object) {
+        foreach (sceneNumber, sceneFilepath; j["gameplayScenes"].object)
+        {
             int mapIdx = sceneNumber.to!int;
             mGameplayScenes[mapIdx] = sceneFilepath.str;
         }
     }
 
-    void loadSettings(string filepath) { // "/assets/jsons/settings.json"
+    void loadSettings(string filepath)
+    { // "/assets/jsons/settings.json"
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
-       
-        foreach (string color, ref JSONValue colorInfo ; j["balloons"]) {
+
+        foreach (string color, ref JSONValue colorInfo; j["balloons"])
+        {
             int colorIdx = cast(int) colorInfo["tileIdx"].integer;
             mapIdxName("balloons", colorIdx, color);
 
             float speed = colorInfo["speed"].floating;
-            if ("splitColor" in colorInfo) {
+            if ("splitColor" in colorInfo)
+            {
                 string splitColor = colorInfo["splitColor"].str;
                 int splitCount = cast(int) colorInfo["splitCount"].integer;
                 mNameToInfo["balloons"][color] = new BalloonInfo(speed, splitColor, splitCount);
-            } else {
+            }
+            else
+            {
                 mNameToInfo["balloons"][color] = new BalloonInfo(speed);
             }
         }
 
-        foreach (string tower, ref JSONValue towerInfo ; j["towers"]) {
+        foreach (string tower, ref JSONValue towerInfo; j["towers"])
+        {
             int towerIdx = cast(int) towerInfo["tileIdx"].integer;
             mapIdxName("towers", towerIdx, tower);
 
@@ -121,7 +134,8 @@ struct GameApplication {
             mNameToInfo["towers"][tower] = new TowerInfo(bullet, script, cost);
         }
 
-        foreach (string bullet, ref JSONValue bulletInfo ; j["bullets"]) {
+        foreach (string bullet, ref JSONValue bulletInfo; j["bullets"])
+        {
             int bulletIdx = cast(int) bulletInfo["tileIdx"].integer;
             mapIdxName("bullets", bulletIdx, bullet);
 
@@ -130,84 +144,113 @@ struct GameApplication {
         }
     }
 
-    void input() {
+    void input()
+    {
         SDL_Event event;
-        while (SDL_PollEvent(&event)) {
-            if (event.type == SDL_EVENT_QUIT) {
+        while (SDL_PollEvent(&event))
+        {
+            if (event.type == SDL_EVENT_QUIT)
+            {
                 mGameRunning = false;
                 return;
             }
 
             // Pass input to current scene
-            if (mPopup is null) {
-                if (mCurrentScene !is null) {
+            if (mPopup is null)
+            {
+                if (mCurrentScene !is null)
+                {
                     mCurrentScene.handleInput(event);
                 }
-            } else {
+            }
+            else
+            {
                 mPopup.handleInput(event);
             }
         }
     }
 
-    void update() {
+    void update()
+    {
         static bool firstGameplayUpdate = true;
-        
-        if (mCurrentScene !is null) {
+
+        if (mCurrentScene !is null)
+        {
             mCurrentScene.update();
         }
 
         // Check for scene transitions
-        if (mGameState == GameState.MAIN_MENU) {
-            MainMenuScene menuScene = cast(MainMenuScene)mCurrentScene;
-            if (menuScene !is null) {
-                if (menuScene.shouldStartGame()) {
+        if (mGameState == GameState.MAIN_MENU)
+        {
+            MainMenuScene menuScene = cast(MainMenuScene) mCurrentScene;
+            if (menuScene !is null)
+            {
+                if (menuScene.shouldStartGame())
+                {
                     mSelectedMap = menuScene.getSelectedMap();
                     switchToGameplay();
-                } else if (menuScene.shouldQuit()) {
+                }
+                else if (menuScene.shouldQuit())
+                {
                     mGameRunning = false;
-                } else if (menuScene.shouldGoToLevelEditor()) {
+                }
+                else if (menuScene.shouldGoToLevelEditor())
+                {
                     switchToLevelEditor();
                 }
             }
-        } else if (mGameState == GameState.GAMEPLAY) {
-            if (firstGameplayUpdate) {
+        }
+        else if (mGameState == GameState.GAMEPLAY)
+        {
+            if (firstGameplayUpdate)
+            {
                 writeln("First gameplay update");
                 firstGameplayUpdate = false;
             }
-            GameplayScene gameScene = cast(GameplayScene)mCurrentScene;
-            if (gameScene !is null && gameScene.shouldReturnToMenu()) {
+            GameplayScene gameScene = cast(GameplayScene) mCurrentScene;
+            if (gameScene !is null && gameScene.shouldReturnToMenu())
+            {
                 switchToMainMenu();
             }
-        } else if (mGameState == GameState.LEVEL_EDITOR) {
-            LevelEditorScene levelEditorScene = cast(LevelEditorScene)mCurrentScene;
-            if (levelEditorScene !is null && levelEditorScene.shouldReturnToMenu()) {
+        }
+        else if (mGameState == GameState.LEVEL_EDITOR)
+        {
+            LevelEditorScene levelEditorScene = cast(LevelEditorScene) mCurrentScene;
+            if (levelEditorScene !is null && levelEditorScene.shouldReturnToMenu())
+            {
                 switchToMainMenu();
-            } 
+            }
         }
 
-        if (mPopup !is null) {
-            if (mPopup.shouldClose()) {
+        if (mPopup !is null)
+        {
+            if (mPopup.shouldClose())
+            {
                 mPopup = null;
             }
         }
     }
 
-    void render() {
+    void render()
+    {
         SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
         SDL_RenderClear(mRenderer);
-        
-        if (mCurrentScene !is null) {
+
+        if (mCurrentScene !is null)
+        {
             mCurrentScene.render();
         }
 
-        if (mPopup !is null) {
+        if (mPopup !is null)
+        {
             mPopup.render(mRenderer);
         }
-        
+
         SDL_RenderPresent(mRenderer);
     }
 
-    void switchToMainMenu() {
+    void switchToMainMenu()
+    {
         writeln("Switching to main menu");
         mMenuScene.reset();
         mCurrentScene = mMenuScene;
@@ -215,14 +258,16 @@ struct GameApplication {
         writeln("Switched to main menu");
     }
 
-    void switchToGameplay() {
+    void switchToGameplay()
+    {
         writeln("Switching to gameplay with map ", mSelectedMap);
         mCurrentScene = new GameplayScene(&this, mRenderer, mGameplayScenes[mSelectedMap]);
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
     }
 
-    void switchToLevelEditor() {
+    void switchToLevelEditor()
+    {
         writeln("Switching to level editor");
         mLevelEditorScene.reset();
         mCurrentScene = mLevelEditorScene;
@@ -230,39 +275,57 @@ struct GameApplication {
         writeln("Switched to level editor scene successfully!");
     }
 
-    void advanceFrame() {
+    void advanceFrame()
+    {
         input();
         update();
         render();
     }
 
-    void run() {
-        while (mGameRunning) {
+    void run()
+    {
+        while (mGameRunning)
+        {
             advanceFrame();
         }
     }
 
-    TileSet getTileSet(string category) {
-        if (category !in mTileSets) {
+    TileSet getTileSet(string category)
+    {
+        if (category !in mTileSets)
+        {
             return null;
-        } 
+        }
         return mTileSets[category];
     }
 
-    int getIdx(string category, string name) { return mNameToIdx[category][name]; }
-    string getName(string category, int idx) { return mIdxToName[category][idx]; }
-    Info getInfo(string category, string name) { return mNameToInfo[category][name]; }
+    int getIdx(string category, string name)
+    {
+        return mNameToIdx[category][name];
+    }
 
-    void createPopup(string message) {
+    string getName(string category, int idx)
+    {
+        return mIdxToName[category][idx];
+    }
+
+    Info getInfo(string category, string name)
+    {
+        return mNameToInfo[category][name];
+    }
+
+    void createPopup(string message)
+    {
         float w = 400;
         float h = 200;
-        float x = 320 - w/2;
-        float y = 240 - h/2;
+        float x = 320 - w / 2;
+        float y = 240 - h / 2;
         mPopup = new Popup(message, x, y, w, h);
     }
 
-    private:
-    void mapIdxName(string category, int idx, string name) {
+private:
+    void mapIdxName(string category, int idx, string name)
+    {
         mIdxToName[category][idx] = name;
         mNameToIdx[category][name] = idx;
     }

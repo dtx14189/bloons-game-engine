@@ -18,12 +18,14 @@ import utility.gui;
 import utility.tilemap;
 import gameapplication;
 
-enum EditorState {
+enum EditorState
+{
     TILE_SELECTOR,
     WAVE_EDITOR
 }
 
-class LevelEditorScene : Scene {
+class LevelEditorScene : Scene
+{
     bool mReturnToMenu;
     EditorState mEditorState;
 
@@ -36,7 +38,8 @@ class LevelEditorScene : Scene {
     WaveEditor[int] mWaveEditors; // waveNo -> waveEditor, waveNo starts at 1
     WaveCanvas mWaveCanvas;
 
-    this(GameApplication* app, SDL_Renderer* renderer, string filepath) {
+    this(GameApplication* app, SDL_Renderer* renderer, string filepath)
+    {
         super(app, renderer);
         writeln("LevelEditorScene constructor called");
         mReturnToMenu = false;
@@ -56,10 +59,13 @@ class LevelEditorScene : Scene {
         mCurrentCanvas = mTileSelectorCanvas;
     }
 
-    override void handleInput(SDL_Event event) {
+    override void handleInput(SDL_Event event)
+    {
         // ESC to return to menu
-        if (event.type == SDL_EVENT_KEY_DOWN) {
-            if (event.key.key == SDLK_ESCAPE) {
+        if (event.type == SDL_EVENT_KEY_DOWN)
+        {
+            if (event.key.key == SDLK_ESCAPE)
+            {
                 mReturnToMenu = true;
             }
         }
@@ -68,14 +74,18 @@ class LevelEditorScene : Scene {
         mCurrentCanvas.handleInput(event);
     }
 
-    override void update() {
+    override void update()
+    {
         mCurrentEditor.update();
         mCurrentCanvas.update();
 
         // Check for dirty bit in tileSelectorCanvas
-        if (mEditorState == EditorState.TILE_SELECTOR) {
-            if (mTileSelectorCanvas.mIsDirty) {
-                foreach (_, ref waveEditor ; mWaveEditors) {
+        if (mEditorState == EditorState.TILE_SELECTOR)
+        {
+            if (mTileSelectorCanvas.mIsDirty)
+            {
+                foreach (_, ref waveEditor; mWaveEditors)
+                {
                     waveEditor.clearPath();
                 }
                 mTileSelectorCanvas.mIsDirty = false;
@@ -83,34 +93,45 @@ class LevelEditorScene : Scene {
         }
 
         // Check for editor transitions
-        if (mEditorState == EditorState.TILE_SELECTOR) {
-            TileSelectorEditor tileSelectorEditor = cast(TileSelectorEditor)mCurrentEditor;
-            if (tileSelectorEditor !is null) {
-                if (tileSelectorEditor.shouldGoToWaveEditor()) {
+        if (mEditorState == EditorState.TILE_SELECTOR)
+        {
+            TileSelectorEditor tileSelectorEditor = cast(TileSelectorEditor) mCurrentEditor;
+            if (tileSelectorEditor !is null)
+            {
+                if (tileSelectorEditor.shouldGoToWaveEditor())
+                {
                     switchToWaveEditor(tileSelectorEditor.getSelectedWave());
-                } else if (tileSelectorEditor.shouldSaveMap()) {
+                }
+                else if (tileSelectorEditor.shouldSaveMap())
+                {
                     saveMap(tileSelectorEditor.getMapToSave());
                 }
             }
-        } else if (mEditorState == EditorState.WAVE_EDITOR) {
-            WaveEditor waveEditor = cast(WaveEditor)mCurrentEditor;
-            if (waveEditor !is null) {
-                if (waveEditor.shouldReturnToTileSelectorEditor()) {
+        }
+        else if (mEditorState == EditorState.WAVE_EDITOR)
+        {
+            WaveEditor waveEditor = cast(WaveEditor) mCurrentEditor;
+            if (waveEditor !is null)
+            {
+                if (waveEditor.shouldReturnToTileSelectorEditor())
+                {
                     switchToTileSelectorEditor();
                 }
             }
         }
     }
 
-    override void render() {
+    override void render()
+    {
         mCurrentCanvas.render();
         mCurrentEditor.render();
-        
+
         // draw Esc
         drawEsc(mRenderer);
     }
 
-    void switchToWaveEditor(int selectedWave) {
+    void switchToWaveEditor(int selectedWave)
+    {
         writeln("Switching to wave editor ", selectedWave);
         WaveEditor selectedWaveEditor = getWaveEditor(selectedWave);
         selectedWaveEditor.reset();
@@ -121,7 +142,8 @@ class LevelEditorScene : Scene {
         writeln("Swtiched to wave editor ", selectedWave);
     }
 
-    void switchToTileSelectorEditor() {
+    void switchToTileSelectorEditor()
+    {
         writeln("Switching to tile selector editor");
         mTileSelectorEditor.reset();
         mCurrentEditor = mTileSelectorEditor;
@@ -130,24 +152,26 @@ class LevelEditorScene : Scene {
         writeln("Switched to tile selector editor");
     }
 
-    void saveMap(int mapNo) {
-        writeln("Saving map "~mapNo.to!string);
+    void saveMap(int mapNo)
+    {
+        writeln("Saving map " ~ mapNo.to!string);
 
-        string mapDirFilepath = "./assets/jsons/map"~(mapNo.to!string);
+        string mapDirFilepath = "./assets/jsons/map" ~ (mapNo.to!string);
         mkdirRecurse(mapDirFilepath);
 
         // save tilemap
         writeln("Saving tilemap...");
-        string tilemapFilepath = mapDirFilepath~"/tilemap.json";
+        string tilemapFilepath = mapDirFilepath ~ "/tilemap.json";
         mCurrentCanvas.save(tilemapFilepath);
         writeln("Successfully saved tilemap");
 
         // save wave information
         string[string] waveFiles;
         writeln("Saving wave information...");
-        for (int waveNo = 1; waveNo <= mTileSelectorEditor.mNumWaves; ++waveNo) {
+        for (int waveNo = 1; waveNo <= mTileSelectorEditor.mNumWaves; ++waveNo)
+        {
             WaveEditor waveEditor = getWaveEditor(waveNo);
-            string waveDirFilepath = mapDirFilepath~"/wave"~(waveNo).to!string;
+            string waveDirFilepath = mapDirFilepath ~ "/wave" ~ (waveNo).to!string;
             mkdirRecurse(waveDirFilepath);
             string waveFilepath = waveEditor.save(waveDirFilepath); // wave.json
             waveFiles[waveNo.to!string] = waveFilepath;
@@ -161,24 +185,28 @@ class LevelEditorScene : Scene {
         j["money"] = JSONValue(100);
         j["health"] = JSONValue(100);
 
-        write(mapDirFilepath~"/level.json", j.toString);
+        write(mapDirFilepath ~ "/level.json", j.toString);
 
         mTileSelectorEditor.reset();
-        writeln("Succesfully saved map "~mapNo.to!string);
+        writeln("Succesfully saved map " ~ mapNo.to!string);
     }
 
-    bool shouldReturnToMenu() {
+    bool shouldReturnToMenu()
+    {
         return mReturnToMenu;
     }
 
-    void reset() {
+    void reset()
+    {
         mReturnToMenu = false;
         switchToTileSelectorEditor();
     }
 
-    private:
-    WaveEditor getWaveEditor(int waveNo) {
-        if (waveNo !in mWaveEditors) {
+private:
+    WaveEditor getWaveEditor(int waveNo)
+    {
+        if (waveNo !in mWaveEditors)
+        {
             WaveEditor waveEditor = new WaveEditor(this, mRenderer);
             mWaveEditors[waveNo] = waveEditor;
         }

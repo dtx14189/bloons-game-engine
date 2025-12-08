@@ -8,7 +8,8 @@ import gameapplication;
 // }
 // Globals g;
 
-void main(string[] args) {
+void main(string[] args)
+{
     GameApplication app = GameApplication("Bloons", args);
     app.run();
     // g.mApp = &app;
