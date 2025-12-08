@@ -6,7 +6,7 @@ import std.conv;
 import std.stdio : writeln;
 
 import editor.editor;
-import scenes.leveleditorscene;
+import scenes.scene;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
@@ -14,8 +14,6 @@ import utility.palette;
 
 class TileSelectorEditor : Editor {
     const int mWaveLimit = 20;
-
-    LevelEditorScene mScene;
 
     Tilemap mTilemap; // reference to current tilemap on canvas
 
@@ -26,9 +24,8 @@ class TileSelectorEditor : Editor {
     int mSelectedWave;
     int mSaveMap;
 
-    this(LevelEditorScene scene, SDL_Renderer* renderer, TileSet tileSet) {
-        super(renderer);
-        mScene = scene;
+    this(Scene scene, SDL_Renderer* renderer, TileSet tileSet) {
+        super(scene, renderer);
 
         // Construct palette
         float margin = 40;

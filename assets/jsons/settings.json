@@ -8,14 +8,14 @@
             "tileIdx" : 1,
             "speed" : 0.15,
             "splitColor" : "red",
-            "splitCount" : 1
+            "splitCount" : 2
 
         }, 
         "green" : {
             "tileIdx" : 2,
             "speed" : 0.2,
             "splitColor" : "blue",
-            "splitCount" : 1
+            "splitCount" : 2
         }
     },
     "towers" : {

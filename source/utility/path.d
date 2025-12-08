@@ -21,6 +21,10 @@ struct Point {
     float getX() { return mLoc.x; }
     float getY() { return mLoc.y; }
     bool isDraw() { return mDraw; }
+
+    static float distanceBetweenPoints(Point p1, Point p2) {
+        return distance!(Vec2f)(p1.mLoc, p2.mLoc);
+    }
 }
 
 // a path is a sequence (list) of points
@@ -39,6 +43,8 @@ class Path {
         }
     } 
 
+    size_t numPoints() { return mPoints.length; }
+
     void addWaypoint(float x, float y) {
         if (Vec2f(x, y) == getEndLoc()) { // prohibit adding duplicate points
             return;
@@ -47,7 +53,29 @@ class Path {
     }
 
     void addPoint(float x, float y) {
-        mPoints ~= Point(Vec2f(x, y), false);
+        insertPoint(mPoints.length, x, y);
+    }
+
+    void insertPoint(size_t idx, float x, float y) {
+        if (idx >= mPoints.length + 1) {
+            return;
+        }
+        mPoints.length += 1;
+        for (size_t i = mPoints.length - 1; i >= idx + 1; --i) {
+            mPoints[i] = mPoints[i-1];
+        }
+        mPoints[idx] = Point(Vec2f(x, y), false);
+    }
+
+    float distanceBetween(size_t idx1, size_t idx2) {
+        if (idx1 >= mPoints.length + 1 || idx2 >= mPoints.length + 1) {
+            return 0.0;
+        }
+        float dist = 0;
+        for (size_t i = idx1; i < idx2; ++i) {
+            dist += Point.distanceBetweenPoints(mPoints[i], mPoints[i+1]);
+        }
+        return dist;
     }
 
     Vec2f getPointLoc(size_t pathIndex) {

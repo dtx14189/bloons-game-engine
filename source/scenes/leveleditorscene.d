@@ -72,6 +72,16 @@ class LevelEditorScene : Scene {
         mCurrentEditor.update();
         mCurrentCanvas.update();
 
+        // Check for dirty bit in tileSelectorCanvas
+        if (mEditorState == EditorState.TILE_SELECTOR) {
+            if (mTileSelectorCanvas.mIsDirty) {
+                foreach (_, ref waveEditor ; mWaveEditors) {
+                    waveEditor.clearPath();
+                }
+                mTileSelectorCanvas.mIsDirty = false;
+            }
+        }
+
         // Check for editor transitions
         if (mEditorState == EditorState.TILE_SELECTOR) {
             TileSelectorEditor tileSelectorEditor = cast(TileSelectorEditor)mCurrentEditor;

@@ -9,6 +9,7 @@ import std.stdio : writeln;
 import std.math;
 
 import editor.editor;
+import scenes.scene;
 import scenes.leveleditorscene;
 import utility.path;
 import utility.gui;
@@ -56,8 +57,6 @@ struct Segment {
 class WaveEditor : Editor {
     const int mSegmentLimit = 20;
 
-    LevelEditorScene mScene;
-
     Button[] mButtons;
 
     bool mReturnToTileSelectorEditor;
@@ -67,9 +66,8 @@ class WaveEditor : Editor {
     Segment[int] mSegments;
     int mSelectedSegment;
 
-    this(LevelEditorScene scene, SDL_Renderer* renderer) {
-        super(renderer);
-        mScene = scene;
+    this(Scene scene, SDL_Renderer* renderer) {
+        super(scene, renderer);
         mReturnToTileSelectorEditor = false;
 
         mPath = new Path();
@@ -220,11 +218,28 @@ class WaveEditor : Editor {
         mReturnToTileSelectorEditor = false;
     }
 
+    void clearPath() {
+        mPath = new Path();
+    }
+
     Path getPath() { return mPath; }
 
     string save(string filepath) { // filepath is ./assets/jsons/map/wave
+        // Add start and end to path if nonempty
+        Path pathCopy = new Path();
+        if (!mPath.isEmpty()) {
+            Vec2f start = mPath.getStartLoc();
+            Vec2f end = mPath.getEndLoc();
+            pathCopy.addPoint(start.x - 40, start.y);
+            for (size_t i = 0; i < mPath.numPoints(); ++i) {
+                Vec2f pt = mPath.getPointLoc(i);
+                pathCopy.addPoint(pt.x, pt.y);
+            }
+            pathCopy.addPoint(end.x + 40, end.y);
+        }
+
         string pathFilepath = filepath~"/path.json";
-        mPath.save(pathFilepath);
+        pathCopy.save(pathFilepath);
 
         string waveFilepath = filepath~"/wave.json";
         JSONValue j;
@@ -248,7 +263,7 @@ class WaveEditor : Editor {
         }
 
         Vec2f endLoc = mPath.getEndLoc();
-        Tilemap tilemap = mScene.mCurrentCanvas.getTilemap();
+        Tilemap tilemap = (cast(LevelEditorScene)mScene).mCurrentCanvas.getTilemap();
         SDL_Point endRowCol = tilemap.coordsToIndices(endLoc.x, endLoc.y);
         return tilemap.isValidEndPos(endRowCol.x, endRowCol.y);
     }

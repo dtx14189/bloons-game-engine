@@ -107,9 +107,9 @@ class Tilemap {
         
         mRenderer = renderer;
         mRect = SDL_FRect(0, 0, 640, 480);
-        mNumTilesWidth = 12;
-        mNumTilesHeight = 12;
-        mTileSize = 40;
+        mNumTilesWidth = 16;
+        mNumTilesHeight = 16;
+        mTileSize = 30;
 
         // Copy the tileset
         mTileSet = tileSet;
@@ -343,7 +343,7 @@ class Tilemap {
         if (numComponents == 0) {
             return false;
         }
-        
+
         for (int id = 0; id < numComponents; ++id) {
             // checks validity of a componennt (or path)
             // looking for a a tile on the left edge, and a tile on the right edge

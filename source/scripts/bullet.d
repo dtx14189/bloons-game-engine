@@ -19,6 +19,11 @@ class BulletScript : IScript {
     override void update() {
         GameObject owner = GameObject.getGameObject(mOwner);
         GameplayScene scene = owner.getScene();
+        if (!owner.isAlive()) {
+            scene.destroyBullet(owner);
+            return;
+        }
+
         auto bulletTransform = cast(TransformComponent)(owner.getComponent!(ComponentType.TRANSFORM)());
         if (bulletTransform is null) {
             return;
@@ -26,13 +31,13 @@ class BulletScript : IScript {
 
         GameObject target = scene.getBalloonById(mTargetId);
         if (target is null) {
-            scene.destroyBullet(owner);
+            owner.setAliveState(false);
             return;
         }
 
         auto targetTransform = cast(TransformComponent)(target.getComponent!(ComponentType.TRANSFORM)());
         if (targetTransform is null) {
-            scene.destroyBullet(owner);
+            owner.setAliveState(false);
             return;
         }
 
@@ -40,7 +45,7 @@ class BulletScript : IScript {
         float distance = cast(float)dir.magnitude();
         if (distance <= mInfo.mSpeed) {
             target.setAliveState(false);
-            scene.destroyBullet(owner);
+            owner.setAliveState(false);
             return;
         }
 

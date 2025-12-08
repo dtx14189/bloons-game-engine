@@ -8,10 +8,12 @@ import utility.tilemap;
 
 class TileSelectorCanvas : TilemapCanvas {
     TileSelectorEditor mTileSelectorEditor; // lets us retrieve the selected tile
+    bool mIsDirty; // just like 'dirty bit', it indicates if modified
 
     this(SDL_Renderer* renderer, Tilemap tilemap, TileSelectorEditor tileSelectorEditor) {
         super(renderer, tilemap);
         mTileSelectorEditor = tileSelectorEditor;
+        mIsDirty = false;
     }
 
     override void handleInput(SDL_Event event) {
@@ -27,6 +29,7 @@ class TileSelectorCanvas : TilemapCanvas {
             if (mask == SDL_BUTTON_LEFT) {
                 int selectedTile = mTileSelectorEditor.getSelectedTile();
                 if (selectedTile != -1) {
+                    mIsDirty = true;
                     mTilemap.setTile(selectedTile, mHoveredRow, mHoveredCol);
                 }
             }
