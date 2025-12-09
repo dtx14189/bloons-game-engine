@@ -61,15 +61,6 @@ class LevelEditorScene : Scene
 
     override void handleInput(SDL_Event event)
     {
-        // ESC to return to menu
-        if (event.type == SDL_EVENT_KEY_DOWN)
-        {
-            if (event.key.key == SDLK_ESCAPE)
-            {
-                mReturnToMenu = true;
-            }
-        }
-
         mCurrentEditor.handleInput(event);
         mCurrentCanvas.handleInput(event);
     }
@@ -154,6 +145,7 @@ class LevelEditorScene : Scene
 
     void saveMap(int mapNo)
     {
+        mApp.createPopup(["SAVED TO MAP "~mapNo.to!string]);
         writeln("Saving map " ~ mapNo.to!string);
 
         string mapDirFilepath = "./assets/jsons/map" ~ (mapNo.to!string);

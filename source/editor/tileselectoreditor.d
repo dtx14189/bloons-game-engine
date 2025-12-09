@@ -7,6 +7,7 @@ import std.stdio : writeln;
 
 import editor.editor;
 import scenes.scene;
+import scenes.leveleditorscene;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
@@ -72,6 +73,12 @@ class TileSelectorEditor : Editor
         mPalette.handleInput(event);
         switch (event.type)
         {
+        case SDL_EVENT_KEY_DOWN:
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                (cast(LevelEditorScene)mScene).mReturnToMenu = true;
+            }
+            break;
         case SDL_EVENT_MOUSE_MOTION:
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
@@ -198,7 +205,7 @@ protected:
             }
             else
             {
-                mScene.mApp.createPopup("NO PATH OR INVALID TILEMAP");
+                createInvalidTilemapPopup();
             }
             break;
         case ButtonType.WAVE:
@@ -207,8 +214,8 @@ protected:
                 mSelectedWave = button.mNum;
             }
             else
-            {
-                mScene.mApp.createPopup("NO PATH OR INVALID TILEMAP");
+            {   
+                createInvalidTilemapPopup();
             }
             break;
         case ButtonType.ADD:
@@ -223,5 +230,15 @@ private:
     bool inBounds(float x, float y)
     {
         return (mRect.x <= x && x < mRect.x + mRect.w && mRect.y <= y && y < mRect.y + mRect.h);
+    }
+
+    void createInvalidTilemapPopup() 
+    {
+        string[] lines;
+        lines ~= "--ERROR--";
+        lines ~= "NO PATH OR INVALID TILEMAP";
+        lines ~= "";
+        lines ~= "EVERY PATH MUST STRETCH ACROSS ENTIRE WIDTH"; 
+        mScene.mApp.createPopup(lines);
     }
 }

@@ -461,7 +461,7 @@ private:
                 else 
                 {
                     mGameOver = true;
-                    mApp.createPopup("YOU BEAT ALL THE WAVES!");
+                    mApp.createPopup(["YOU BEAT ALL THE WAVES!"]);
                 }
             }
         }
@@ -474,7 +474,7 @@ private:
         if (mGameData.mHealth <= 0)
         {
             mGameOver = true;
-            mApp.createPopup("YOU LOST");
+            mApp.createPopup(["YOU LOST"]);
         }
     }
 

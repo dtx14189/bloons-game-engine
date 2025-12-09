@@ -24,67 +24,6 @@ struct ResourceManager
         return mInstance;
     }
 
-
-    SDL_AudioStream* mStream; 
-    bool mAudioInitialized = false;
-
-    void initAudio()
-    {
-        if (mAudioInitialized) return;
-
-        // Open default playback device as a stream
-        mStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, null, null, null);
-
-        if (mStream is null)
-        {
-            writeln("Failed to open audio stream: ", fromStringz(SDL_GetError()));
-        }
-        else
-        {
-            writeln("Audio initialized successfully.");
-            // SDL3 devices start paused. We must resume the device associated with this stream.
-            SDL_ResumeAudioDevice(SDL_GetAudioStreamDevice(mStream));
-            mAudioInitialized = true;
-        }
-    }
-
-    void playSound(string filename)
-    {
-        if (!mAudioInitialized || mStream is null) return;
-
-        // Load the sound if not already loaded
-        if (!(filename in mSoundResourceMap))
-        {
-            loadSoundResource(filename);
-        }
-
-        if (filename in mSoundResourceMap)
-        {
-            Sound* snd = mSoundResourceMap[filename];
-            
-            // Set the stream's input format to match the WAV file's format.
-            SDL_SetAudioStreamFormat(mStream, &snd.spec, null);
-
-            // Push the audio data into the stream
-            SDL_PutAudioStreamData(mStream, snd.buffer, snd.length);
-        }
-    }
-
-    void loadSoundResource(string filename)
-    {
-        if (filename in mSoundResourceMap) return;
-
-        Sound* newSound = new Sound();
-        
-        if (!SDL_LoadWAV(filename.toStringz, &newSound.spec, &newSound.buffer, &newSound.length))
-        {
-            writeln("Failed to load WAV: ", filename, " Error: ", fromStringz(SDL_GetError()));
-            return;
-        }
-
-        mSoundResourceMap[filename] = newSound;
-    }
-
     static SDL_Texture* loadImageResource(SDL_Renderer* renderer, string filename)
     {
         if (!(filename in mImageResourceMap))
@@ -102,8 +41,7 @@ struct ResourceManager
 
 private:
     static ResourceManager* mInstance;
-    static SDL_Texture*[string] mImageResourceMap;
-    static Sound*[string] mSoundResourceMap; 
+    static SDL_Texture*[string] mImageResourceMap; 
 
     static SDL_Texture* createTexture(SDL_Renderer* renderer, SDL_Surface* surface)
     {

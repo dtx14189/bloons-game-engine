@@ -87,6 +87,7 @@ class WaveEditor : Editor
         createAddSegmentButton();
         createModifyColorButtons();
         createModifyCountButtons();
+        createHelpButton();
     }
 
     // back arrow button (to go back to tile selector)
@@ -103,7 +104,6 @@ class WaveEditor : Editor
 
     void createModifyColorButtons()
     {
-        float scale = 4.0;
         float size = 20;
         float margin = 10;
         float balloonWidth = 60;
@@ -132,17 +132,31 @@ class WaveEditor : Editor
         mButtons ~= Button(ButtonType.DECREMENT, rightX, lowerY, size, size, "v", 0);
     }
 
+    void createHelpButton() 
+    {
+        float w = 50;
+        float h = 20;
+        float x = mRect.x + mRect.w/2 - w/2;
+        float y = mRect.y + mRect.h - h - 5;
+        mButtons ~= Button(ButtonType.HELP, x, y, w, h, "HELP");
+    }
+
     override void handleInput(SDL_Event event)
     {
-        if (event.type == SDL_EVENT_KEY_DOWN)
+        switch (event.type) 
         {
-            if (event.key.key == SDLK_BACKSPACE)
+        case SDL_EVENT_KEY_DOWN:
+            if (event.key.key == SDLK_ESCAPE)
+            {
+                (cast(LevelEditorScene)mScene).mReturnToMenu = true;
+                clearPath();
+            }
+            else if (event.key.key == SDLK_BACKSPACE)
             { // backspace to delete the last point
                 mPath.removeWaypoint();
             }
-        }
-        else if (event.type == SDL_EVENT_MOUSE_MOTION)
-        {
+            break;
+        case SDL_EVENT_MOUSE_MOTION:
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
 
@@ -154,15 +168,17 @@ class WaveEditor : Editor
                     button.mIsHovered |= (button.mNum == mSelectedSegment);
                 }
             }
-        }
-        else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN)
-        {
+            break;
+        case SDL_EVENT_MOUSE_BUTTON_DOWN:
             if (event.button.button == SDL_BUTTON_LEFT)
             {
                 float mouseX = event.button.x;
                 float mouseY = event.button.y;
                 handleMouseClick(mouseX, mouseY);
             }
+            break;
+        default:
+            break;
         }
     }
 
@@ -299,6 +315,9 @@ protected:
     {
         switch (button.mType)
         {
+        case ButtonType.HELP:
+            createHelpPopup();
+            break;
         case ButtonType.EXIT:
             if (isComplete())
             { // path for wave is finished and valid
@@ -306,7 +325,7 @@ protected:
             }
             else
             {
-                mScene.mApp.createPopup("EMPTY PATH OR INVALID PATH");
+                createInvalidPathPopup();
             }
             break;
         case ButtonType.DECREMENT:
@@ -338,7 +357,7 @@ private:
     {
         if (mPath.isEmpty())
         {
-            return false;
+            return true;
         }
 
         Vec2f endLoc = mPath.getEndLoc();
@@ -366,5 +385,29 @@ private:
                 mSegments[mSelectedSegment].mCount += delta;
             }
         }
+    }
+
+    void createHelpPopup()
+    {
+        string[] lines;
+        lines ~= "CLICK ON TILEMAP TO BUILD PATH";
+        lines ~= "BACKSPACE TO REMOVE LAST POINT";
+        lines ~= "GREEN = START";
+        lines ~= "RED = END"; 
+        lines ~= "";
+        lines ~= "A WAVE IS COMPOSED OF MULTIPLE";
+        lines ~= "CONSECUTIVE SEGMENTS";
+        
+        mScene.mApp.createPopup(lines);
+    }
+
+    void createInvalidPathPopup()
+    {
+        string[] lines;
+        lines ~= "--ERROR--";
+        lines ~= "INVALID PATH";
+        lines ~= "";
+        lines ~= "PATH MUST START ON LEFT AND END ON RIGHT";
+        mScene.mApp.createPopup(lines);
     }
 }

@@ -105,27 +105,12 @@ private:
     // logic for when the balloon is popped
 void popped(float gap)
     {
-        import utility.resourcemanager; 
-        
         GameObject go = GameObject.getGameObject(mOwner);
-
-        // Check if the balloon was killed by a tower (isAlive is false)
-        // vs just reaching the end of the path (isAlive is true)
-        bool wasHit = !go.isAlive(); 
 
         if (mInfo.mSplitColor !is null)
         { 
-            // If it has a split color (e.g. Blue -> Red), it splits. We do NOT play the sound here.
+            // If it has a split color (e.g. Blue -> Red), it splits.
             split(gap);
-        }
-        else
-        {
-            // If mSplitColor is null, this is the final layer (e.g. Red balloon). 
-            // We only play the pop sound if it was actually hit by a tower.
-            if (wasHit)
-            {
-                ResourceManager.getInstance().playSound("./assets/sounds/pop.wav");
-            }
         }
 
         go.getScene().destroyBalloon(go);

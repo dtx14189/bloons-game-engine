@@ -56,9 +56,6 @@ struct GameApplication
         mWindow = SDL_CreateWindow(title.toStringz, 640, 480, SDL_WINDOW_ALWAYS_ON_TOP);
         mRenderer = SDL_CreateRenderer(mWindow, null);
 
-        import utility.resourcemanager;
-        ResourceManager.getInstance().initAudio();
-
         mGameRunning = true;
         mGameState = GameState.MAIN_MENU;
         mSelectedMap = -1;
@@ -327,13 +324,13 @@ struct GameApplication
         return mNameToInfo[category][name];
     }
 
-    void createPopup(string message)
+    void createPopup(string[] lines)
     {
-        float w = 400;
+        float w = 450;
         float h = 200;
         float x = 320 - w / 2;
         float y = 240 - h / 2;
-        mPopup = new Popup(message, x, y, w, h);
+        mPopup = new Popup(lines, x, y, w, h);
     }
 
 private:

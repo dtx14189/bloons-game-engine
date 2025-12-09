@@ -6,6 +6,7 @@ import utility.textrenderer;
 
 enum ButtonType
 {
+    HELP,
     MAP,
     WAVE,
     SEGMENT,
@@ -66,14 +67,14 @@ struct Button
 class Popup
 {
     SDL_FRect mRect;
-    string mMessage;
+    string[] mLines;
     Button mCloseButton;
     bool mClose;
 
-    this(string message, float x, float y, float w, float h)
+    this(string[] lines, float x, float y, float w, float h)
     {
         mRect = SDL_FRect(x, y, w, h);
-        mMessage = message;
+        mLines = lines;
 
         float buttonX = x + w - 60;
         float buttonY = y + 10;
@@ -113,10 +114,21 @@ class Popup
         SDL_RenderFillRect(renderer, &mRect);
 
         float textScale = 1.0;
-        float textX = mRect.x + mRect.w / 2 - getTextWidth(mMessage, textScale) / 2;
-        float textY = mRect.y + mRect.h / 2 - 5.0;
+        float textHeight = getTextHeight("A", textScale);
+        float spacing = 8.0 * textScale;
+
+        int numLines = cast(int)mLines.length;
+        float startTextOffset = textHeight * (numLines / 2.0) + spacing * ((numLines - 1) / 2.0);
+        float startTextY = mRect.y + mRect.h / 2 - startTextOffset;
+        
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
-        TextRenderer.renderText(renderer, mMessage, textX, textY, textScale);
+        for (size_t i = 0; i < numLines; ++i)
+        {
+            float textX = mRect.x + mRect.w / 2 - getTextWidth(mLines[i], textScale) / 2;
+            float textY = startTextY + i * (textHeight + spacing);
+            TextRenderer.renderText(renderer, mLines[i], textX, textY, textScale);
+        }
+
         mCloseButton.render(renderer, textScale);
     }
 
