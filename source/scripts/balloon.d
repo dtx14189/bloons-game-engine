@@ -103,13 +103,34 @@ class BalloonScript : IScript
 
 private:
     // logic for when the balloon is popped
-    void popped(float gap)
+void popped(float gap)
     {
+        import utility.resourcemanager; 
+        
         GameObject go = GameObject.getGameObject(mOwner);
+
+        // Check if the balloon was killed by a tower (isAlive is false)
+        // vs just reaching the end of the path (isAlive is true)
+        bool wasHit = !go.isAlive(); 
+
         if (mInfo.mSplitColor !is null)
-        { // split balloon (note: could split into only one) 
+        { 
+            // If it has a split color (e.g. Blue -> Red), it splits.
+            // We do NOT play the sound here, satisfying the "only when disappear" requirement.
             split(gap);
         }
+        else
+        {
+            // If mSplitColor is null, this is the final layer (e.g. Red balloon).
+            // It will disappear completely.
+            
+            // We only play the pop sound if it was actually hit by a tower.
+            if (wasHit)
+            {
+                ResourceManager.getInstance().playSound("./assets/sounds/pop.wav");
+            }
+        }
+
         go.getScene().destroyBalloon(go);
     }
 
