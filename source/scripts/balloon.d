@@ -64,13 +64,14 @@ class BalloonScript : IScript
         if (!go.isAlive)
         {
             go.getScene().modifyMoney(1);
-            popped();
+            popped(22.0);
+            return;
         }
 
         if (mPath.reachedEnd(mPathIndex))
         {
             go.getScene().modifyHealth(-1);
-            popped();
+            popped(0.0);
             return;
         }
 
@@ -102,26 +103,25 @@ class BalloonScript : IScript
 
 private:
     // logic for when the balloon is popped
-    void popped()
+    void popped(float gap)
     {
         GameObject go = GameObject.getGameObject(mOwner);
         if (mInfo.mSplitColor !is null)
         { // split balloon (note: could split into only one) 
-            split();
-            
+            split(gap);
         }
         go.getScene().destroyBalloon(go);
     }
 
     // split balloon
-    void split()
+    void split(float gap)
     {
         GameObject go = GameObject.getGameObject(mOwner);
         ref scene = go.mGameplayScene;
 
         for (size_t i = 0; i < mInfo.mSplitCount; ++i)
         {
-            float dist = mDistAlongPath - i * 22;
+            float dist = mDistAlongPath - i * gap;
 
             float x;
             float y;
