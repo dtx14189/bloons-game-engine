@@ -33,7 +33,7 @@ import gameapplication;
 struct Wave
 {
     GameplayScene mScene;
-    float mGap; // gap (distance) between consecutive balloons
+    const float mTimeGap = 150.0; // gap (time) between consecutive balloons
 
     Path mPath;
     int[][] mSegments;
@@ -41,7 +41,6 @@ struct Wave
     this(GameplayScene scene, string filepath)
     { // filepath is ./assets/jsons/map/wave/wave.json
         mScene = scene;
-        mGap = 22;
 
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
@@ -66,16 +65,20 @@ struct Wave
     {
         if (!mPath.isEmpty())
         {
-            float totalGap = 0.0;
+            float totalTimeGap = 0.0;
             Vec2f start = mPath.getStartLoc();
             foreach (ref segment; mSegments)
             {
-                int color = segment[0];
+                int colorIdx = segment[0];
                 int count = segment[1];
+                string color = mScene.mApp.getName("balloons", colorIdx);
+                BalloonInfo info = cast(BalloonInfo)mScene.mApp.getInfo("balloons", color);
+                float speed = info.mSpeed;
                 for (int i = 0; i < count; ++i)
                 {
-                    mScene.makeBalloon(color, start.x - totalGap, start.y, mPath, -totalGap);
-                    totalGap += mGap;
+                    float distGap = speed * totalTimeGap;
+                    mScene.makeBalloon(colorIdx, start.x - distGap, start.y, mPath, -distGap);
+                    totalTimeGap += mTimeGap;
                 }
             }
         }
