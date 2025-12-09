@@ -19,6 +19,7 @@ class TileSet
     string[] mTileBmpFilepaths; // optional per-tile filepaths (multi-file or sheet-expanded)
     int mTileWidth;
     int mTileHeight;
+    string[int] mIdxToName; // optional idx -> name (ex: 1 -> "path")
 
     this(string jsonFilepath)
     {
@@ -80,6 +81,14 @@ class TileSet
                     float selectY = i * sheetTileHeight;
                     mRectTiles ~= SDL_FRect(selectX, selectY, sheetTileWidth, sheetTileHeight);
                     mTileBmpFilepaths ~= mBmpFilepath;
+                }
+            }
+
+            if ("mapping" in jsn) 
+            {
+                foreach (string tileIdx, JSONValue name ; jsn["mapping"])
+                {
+                    mIdxToName[tileIdx.to!int] = name.str;
                 }
             }
         }
@@ -166,9 +175,23 @@ class TileSet
         return mBmpFilepath;
     }
 
+    string getTileName(int tileIdx) 
+    {
+        if (tileIdx !in mIdxToName)
+        {
+            return null;
+        }
+        return mIdxToName[tileIdx];
+    }
+
     SDL_FRect* getSelection(int tileIdx)
     {
         return &mRectTiles[tileIdx];
+    }
+
+    bool checkTileName(int tileIdx, string name)
+    {
+        return getTileName(tileIdx) == name;
     }
 }
 
@@ -271,41 +294,16 @@ class Tilemap
         {
             return false;
         }
-        return mTiles[row][col] == 1;
+        return mTileSet.checkTileName(mTiles[row][col], "path");
     }
 
-    // Get starting position for enemies (left side of path)
-    SDL_FPoint getStartPosition()
+    bool isLandTile(int row, int col) 
     {
-        // Find the first path tile from the left
-        for (int j = 0; j < mNumTilesWidth; ++j)
+        if (row < 0 || row >= mNumTilesHeight || col < 0 || col >= mNumTilesWidth)
         {
-            for (int i = 0; i < mNumTilesHeight; ++i)
-            {
-                if (mTiles[i][j] == 1)
-                {
-                    return indicesToCoords(i, j);
-                }
-            }
+            return false;
         }
-        return SDL_FPoint(0, 240); // default to middle left
-    }
-
-    // Get end position for path (right side)
-    SDL_FPoint getEndPosition()
-    {
-        // Find the last path tile from the right
-        for (int j = mNumTilesWidth - 1; j >= 0; --j)
-        {
-            for (int i = 0; i < mNumTilesHeight; ++i)
-            {
-                if (mTiles[i][j] == 1)
-                {
-                    return indicesToCoords(i, j);
-                }
-            }
-        }
-        return SDL_FPoint(640, 240); // default to middle right
+        return mTileSet.checkTileName(mTiles[row][col], "grass");
     }
 
     bool isValidStartPos(int row, int col)

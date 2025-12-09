@@ -35,7 +35,7 @@ class BulletScript : IScript
             return;
         }
 
-        GameObject target = scene.getBalloonById(mTargetId);
+        GameObject target = GameObject.getGameObject(mTargetId);
         if (target is null)
         {
             owner.setAliveState(false);

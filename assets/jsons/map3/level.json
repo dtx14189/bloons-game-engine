@@ -1,1 +1,1 @@
-{"health":100,"money":100,"numWaves":2,"tilemap":".\/assets\/jsons\/map3\/tilemap.json","waves":{"1":".\/assets\/jsons\/map3\/wave1\/wave.json","2":".\/assets\/jsons\/map3\/wave2\/wave.json"}}
+{"health":100,"money":100,"numWaves":1,"tilemap":".\/assets\/jsons\/map3\/tilemap.json","waves":{"1":".\/assets\/jsons\/map3\/wave1\/wave.json"}}

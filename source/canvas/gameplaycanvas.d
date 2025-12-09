@@ -13,7 +13,7 @@ class GameplayCanvas : TilemapCanvas
     GameplayEditor mGameplayEditor;
     bool[][] mTowerOccupied;
 
-    this(SDL_Renderer* renderer, GameplayScene gameplayScene, Tilemap tilemap,
+    this(GameplayScene gameplayScene, SDL_Renderer* renderer, Tilemap tilemap,
             GameplayEditor gameplayEditor)
     {
         super(renderer, tilemap);
@@ -83,8 +83,7 @@ private:
             return;
         }
         SDL_FPoint tileCenter = mTilemap.indicesToCoords(row, col);
-        float towerSize = mTilemap.getTileSize();
-        mGameplayScene.makeTower(towerIdx, tileCenter.x, tileCenter.y, towerSize, towerSize);
+        mGameplayScene.makeTower(towerIdx, tileCenter.x, tileCenter.y);
         mTowerOccupied[row][col] = true;
     }
 
@@ -102,7 +101,7 @@ private:
         {
             return false;
         }
-        if (mTilemap.isPathTile(row, col))
+        if (!mTilemap.isLandTile(row, col))
         {
             return false;
         }

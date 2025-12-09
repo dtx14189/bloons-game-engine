@@ -7,6 +7,7 @@ import std.json;
 import std.math;
 import std.stdio;
 import std.conv;
+import std.array;
 
 import canvas.gameplaycanvas;
 import editor.gameplayeditor;
@@ -73,8 +74,7 @@ struct Wave
                 int count = segment[1];
                 for (int i = 0; i < count; ++i)
                 {
-                    mScene.makeBalloon(color, start.x - totalGap, start.y, 30,
-                            30, mPath, -totalGap);
+                    mScene.makeBalloon(color, start.x - totalGap, start.y, mPath, -totalGap);
                     totalGap += mGap;
                 }
             }
@@ -89,39 +89,41 @@ class GameplayScene : Scene
         int mWaveNo;
         int mMoney;
         int mHealth;
+        bool mWaveReady;
+        int mBalloonCount;
     }
 
     GameplayEditor mGameplayEditor;
     GameplayCanvas mGameplayCanvas;
 
     GameObject[] mGameObjects;
-    GameObject[] mBalloons;
-    GameObject[] mTowers;
-    GameObject[] mBullets;
-    GameObject[] mPendingRemoval;
+    bool[size_t] mToBeRemoved; // set of game object ids (ignore the bool)
     bool mReturnToMenu;
+    bool mGameOver;
 
     Wave[] mWaves;
 
     GameData mGameData;
 
-    TowerScript delegate()[string] mTowerScripts;
+    TowerScript delegate(long, long)[string] mTowerScripts;
 
-    this(GameApplication* app, SDL_Renderer* renderer, string filepath)
+    this(GameApplication* app, SDL_Renderer* renderer, string sceneFilepath, string levelFilepath)
     {
         super(app, renderer);
         writeln("GameplayScene constructor called");
         mReturnToMenu = false;
+        mGameOver = false;
 
         // "hard-coded" deliberately, add tower scripts here
-        mTowerScripts["simple"] = () => new SimpleTowerScript();
-        mTowerScripts["fast"] = () => new FastTowerScript();
-        mTowerScripts["sniper"] = () => new SniperTowerScript();
+        mTowerScripts["simple"] = (long range, long cooldown) => new SimpleTowerScript(range, cooldown);
+        mTowerScripts["fast"] = (long range, long cooldown) => new FastTowerScript(range, cooldown);
+        mTowerScripts["sniper"] = (long range, long cooldown) => new SniperTowerScript(range, cooldown);
 
-        loadSceneData(filepath);
+        loadLevelData(levelFilepath);
+        loadSceneData(sceneFilepath);
     }
 
-    void loadSceneData(string filepath)
+    void loadLevelData(string filepath)
     { // filepath is ./assets/jsons/map/level.json
         auto myFile = File(filepath, "r");
         auto jsonFileContents = myFile.byLine.joiner("\n");
@@ -134,13 +136,7 @@ class GameplayScene : Scene
         writeln("Tilemap created successfully!");
 
         mGameplayEditor = new GameplayEditor(this, mRenderer, mApp.getTileSet("towers"));
-        mGameplayCanvas = new GameplayCanvas(mRenderer, this, tilemap, mGameplayEditor);
-
-        // setup GameObject lists
-        mBalloons = [];
-        mTowers = [];
-        mPendingRemoval = [];
-        mBullets = [];
+        mGameplayCanvas = new GameplayCanvas(this, mRenderer, tilemap, mGameplayEditor);
 
         // extract wave information
         int numWaves = cast(int) j["numWaves"].integer;
@@ -153,7 +149,19 @@ class GameplayScene : Scene
         // extract coins/health
         int money = cast(int) j["money"].integer;
         int health = cast(int) j["health"].integer;
-        mGameData = GameData(0, money, health);
+        mGameData = GameData(0, money, health, false);
+    }
+
+    void loadSceneData(string filepath)
+    { // filepath is ./asets/jsons/gameplayScene.json
+        auto myFile = File(filepath, "r");
+        auto jsonFileContents = myFile.byLine.joiner("\n");
+        auto j = parseJSON(jsonFileContents);
+
+        if ("editorBackground" in j) 
+        {
+            mGameplayEditor.assignBackground(j["editorBackground"].str);
+        }
     }
 
     override void handleInput(SDL_Event event)
@@ -167,25 +175,32 @@ class GameplayScene : Scene
             }
         }
 
-        mGameplayEditor.handleInput(event);
-        mGameplayCanvas.handleInput(event);
+        if (!mGameOver)
+        {
+            mGameplayEditor.handleInput(event);
+            mGameplayCanvas.handleInput(event);
+        }
     }
 
     // Game logic will go here
     override void update()
     {
-        processCurrentWave();
-
-        mGameplayEditor.update();
-        mGameplayCanvas.update();
-
-        foreach (ref go; mGameObjects)
+        if (!mGameOver) 
         {
-            go.update();
-        }
-        processPendingRemovals();
+            processCurrentWave();
 
-        processGameData();
+            mGameplayEditor.update();
+            mGameplayCanvas.update();
+
+            foreach (ref go; mGameObjects)
+            {
+                go.update();
+            }
+            // processPendingRemovals();
+            processRemovals();
+
+            processGameData();
+        }
     }
 
     override void render()
@@ -221,7 +236,7 @@ class GameplayScene : Scene
         string moneyText = "MONEY " ~ mGameData.mMoney.to!string;
         string healthText = "HEALTH " ~ mGameData.mHealth.to!string;
 
-        SDL_SetRenderDrawColor(mRenderer, 255, 237, 41, SDL_ALPHA_OPAQUE); // yellow
+        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE); // yellow
         TextRenderer.renderText(mRenderer, waveNoText, 10, 10);
         TextRenderer.renderText(mRenderer, moneyText, 10, 30);
         TextRenderer.renderText(mRenderer, healthText, 10, 50);
@@ -236,19 +251,19 @@ class GameplayScene : Scene
 
     // makes a balloon sprite with (x,y) position, width w, and height h
     // Note: this (x,y) position refers to the center of the sprite
-    void makeBalloon(int colorIdx, float x, float y, float w, float h, Path path,
-            float distAlongPath = 0.0)
+    void makeBalloon(int colorIdx, float x, float y, Path path, float distAlongPath = 0.0)
     {
         string name = mApp.getName("balloons", colorIdx);
         string bmpFilepath = getBmpFilepath("balloons");
         SDL_FRect* selection = getSelection("balloons", name);
-        GameObject balloon = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        BalloonInfo info = cast(BalloonInfo) mApp.getInfo("balloons", name);
+        GameObject balloon = makeSprite(GameObjectType.BALLOON, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
         balloon.assignScript(generateBalloonScript(name, path, distAlongPath));
-        mBalloons ~= balloon;
+        ++mGameData.mBalloonCount;
         mGameObjects ~= balloon;
     }
 
-    void makeTower(int towerIdx, float x, float y, float w, float h)
+    void makeTower(int towerIdx, float x, float y)
     {
         string name = mApp.getName("towers", towerIdx);
 
@@ -256,21 +271,20 @@ class GameplayScene : Scene
         auto tileSet = mApp.getTileSet("towers");
         string bmpFilepath = tileSet.getTileBmpFilepath(towerIdx);
         SDL_FRect* selection = tileSet.getSelection(towerIdx);
-
-        GameObject tower = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        TowerInfo info = cast(TowerInfo) mApp.getInfo("towers", name);
+        GameObject tower = makeSprite(GameObjectType.TOWER, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
         tower.assignScript(generateTowerScript(name));
-        mTowers ~= tower;
         mGameObjects ~= tower;
     }
 
-    void makeBullet(int bulletIdx, float x, float y, float w, float h, size_t targetId)
+    void makeBullet(int bulletIdx, float x, float y, size_t targetId)
     {
         string name = mApp.getName("bullets", bulletIdx);
         string bmpFilepath = getBmpFilepath("bullets");
         SDL_FRect* selection = getSelection("bullets", name);
-        GameObject bullet = makeSprite(name, bmpFilepath, x, y, w, h, selection);
+        BulletInfo info = cast(BulletInfo) mApp.getInfo("bullets", name);
+        GameObject bullet = makeSprite(GameObjectType.BULLET, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
         bullet.assignScript(generateBulletScript(name, targetId));
-        mBullets ~= bullet;
         mGameObjects ~= bullet;
     }
 
@@ -285,14 +299,37 @@ class GameplayScene : Scene
     TowerScript generateTowerScript(string name)
     {
         TowerInfo info = cast(TowerInfo) mApp.getInfo("towers", name);
-        return mTowerScripts[info.mScript]();
+        return mTowerScripts[info.mScript](info.mAttackRange, info.mCooldownMS);
     }
-
+    
     BulletScript generateBulletScript(string name, size_t targetId)
     {
         BulletInfo info = cast(BulletInfo) mApp.getInfo("bullets", name);
         return new BulletScript(info, targetId);
     }
+
+    /* DESTROYERS */
+
+    void destroyBalloon(GameObject balloon)
+    {
+        if (balloon is null)
+        {
+            return;
+        }
+        --mGameData.mBalloonCount;
+        remove(balloon);
+    }
+
+    void destroyBullet(GameObject bullet)
+    {
+        if (bullet is null)
+        {
+            return;
+        }
+        remove(bullet);
+    }
+
+    /* TILESET HELPERS */
 
     string getBmpFilepath(string category)
     {
@@ -304,51 +341,37 @@ class GameplayScene : Scene
         return mApp.getTileSet(category).getSelection(mApp.getIdx(category, name));
     }
 
+    /* OTHER HELPERS */
+
     GameObject getNearestBalloon(Vec2f position, float range)
     {
         GameObject nearest = null;
         float closestDistance = float.max;
-        foreach (balloon; mBalloons)
+        foreach (go; mGameObjects)
         {
-            if (balloon is null)
+            if (go.mType == GameObjectType.BALLOON)
             {
-                continue;
-            }
-            auto transform = cast(TransformComponent)(
-                    balloon.getComponent!(ComponentType.TRANSFORM)());
-            if (transform is null)
-            {
-                continue;
-            }
-            Vec2f delta = transform.getPos() - position;
-            float distance = cast(float) delta.magnitude();
-            if (distance <= range && distance < closestDistance)
-            {
-                closestDistance = distance;
-                nearest = balloon;
+                ref balloon = go;
+                if (balloon is null)
+                {
+                    continue;
+                }
+                auto transform = cast(TransformComponent)(
+                        balloon.getComponent!(ComponentType.TRANSFORM)());
+                if (transform is null)
+                {
+                    continue;
+                }
+                Vec2f delta = transform.getPos() - position;
+                float distance = cast(float) delta.magnitude();
+                if (distance <= range && distance < closestDistance)
+                {
+                    closestDistance = distance;
+                    nearest = balloon;
+                }
             }
         }
         return nearest;
-    }
-
-    void destroyBalloon(GameObject balloon)
-    {
-        if (balloon is null)
-        {
-            return;
-        }
-        removeFromArray(mBalloons, balloon);
-        queueRemoval(balloon);
-    }
-
-    void destroyBullet(GameObject bullet)
-    {
-        if (bullet is null)
-        {
-            return;
-        }
-        removeFromArray(mBullets, bullet);
-        queueRemoval(bullet);
     }
 
     void spawnBullet(GameObject tower, GameObject target)
@@ -358,28 +381,7 @@ class GameplayScene : Scene
         Vec2f towerPos = towerTransform.getPos();
         TowerInfo towerInfo = cast(TowerInfo) mApp.getInfo("towers", tower.getName());
         string bullet = towerInfo.mBullet;
-        makeBullet(mApp.getIdx("bullets", bullet), towerPos.x, towerPos.y, 16, 16, target.getId());
-    }
-
-    GameObject getBalloonById(size_t id)
-    {
-        foreach (balloon; mBalloons)
-        {
-            if (balloon !is null && balloon.getId() == id)
-            {
-                return balloon;
-            }
-        }
-        return null;
-    }
-
-    void processPendingRemovals()
-    {
-        foreach (go; mPendingRemoval)
-        {
-            removeFromArray(mGameObjects, go);
-        }
-        mPendingRemoval.length = 0;
+        makeBullet(mApp.getIdx("bullets", bullet), towerPos.x, towerPos.y, target.getId());
     }
 
     // returns true if success, false if failure
@@ -409,14 +411,25 @@ class GameplayScene : Scene
         mGameData.mHealth += delta;
         return true;
     }
+    
+    bool isWaveReady()
+    {
+        return mGameData.mWaveReady;
+    }
+
+    void startWave()
+    {
+        mWaves[mGameData.mWaveNo - 1].start(); // load all balloons in for wave
+        mGameData.mWaveReady = false;
+    }  
 
 private:
     // makes a generic sprite 
-    GameObject makeSprite(string name, string texturePath, float x, float y,
+    GameObject makeSprite(GameObjectType type, string name, string texturePath, float x, float y,
             float w, float h, SDL_FRect* selection = null)
     {
         writeln("Creating ", name, " GameObject");
-        GameObject go = new GameObject(this, name);
+        GameObject go = new GameObject(this, name, type);
         writeln(name, " GameObject created succesfully with id ", go.getId());
         go.addComponent!(ComponentType.TRANSFORM)(new TransformComponent(x, y, w, h));
         go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(mRenderer,
@@ -424,42 +437,29 @@ private:
         return go;
     }
 
-    void queueRemoval(GameObject go)
+    void processRemovals()
     {
-        foreach (existing; mPendingRemoval)
-        {
-            if (existing is go)
-            {
-                return;
-            }
-        }
-        mPendingRemoval ~= go;
-    }
-
-    void removeFromArray(ref GameObject[] arr, GameObject target)
-    {
-        for (size_t i = 0; i < arr.length; ++i)
-        {
-            if (arr[i] is target)
-            {
-                size_t lastIdx = arr.length - 1;
-                arr[i] = arr[lastIdx];
-                size_t newLength = arr.length - 1;
-                arr.length = newLength;
-                return;
-            }
-        }
+        mGameObjects = mGameObjects.filter!(obj => (obj.getId() !in mToBeRemoved)).array;
+        mToBeRemoved = mToBeRemoved.init;
     }
 
     void processCurrentWave()
     {
-        // Check if current wave is done
-        if (mBalloons.length == 0)
+        if (!mGameData.mWaveReady) 
         {
-            if (mGameData.mWaveNo < mWaves.length)
+            // Check if current wave is done
+            if (mGameData.mBalloonCount == 0)
             {
-                mGameData.mWaveNo += 1;
-                mWaves[mGameData.mWaveNo - 1].start(); // load all balloons in for wave
+                if (mGameData.mWaveNo < mWaves.length)
+                {
+                    mGameData.mWaveNo += 1;
+                    mGameData.mWaveReady = true;
+                }
+                else 
+                {
+                    mGameOver = true;
+                    mApp.createPopup("YOU BEAT ALL THE WAVES!");
+                }
             }
         }
     }
@@ -470,7 +470,13 @@ private:
     {
         if (mGameData.mHealth <= 0)
         {
-            mReturnToMenu = true;
+            mGameOver = true;
+            mApp.createPopup("YOU LOST");
         }
+    }
+
+    void remove(GameObject go) 
+    {
+        mToBeRemoved[go.getId()] = true;
     }
 }

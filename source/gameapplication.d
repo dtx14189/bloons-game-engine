@@ -39,6 +39,7 @@ struct GameApplication
     Info[string][string] mNameToInfo; // name -> info
 
     string[int] mGameplayScenes; // map from 'selected map idx' to gameplay scene json file
+    string mGameplaySceneFilepath;
     MainMenuScene mMenuScene;
     LevelEditorScene mLevelEditorScene;
 
@@ -92,10 +93,11 @@ struct GameApplication
         // Level Editor
         mLevelEditorScene = new LevelEditorScene(&this, mRenderer, j["levelEditorScene"].str);
         // Gameplay
-        foreach (sceneNumber, sceneFilepath; j["gameplayScenes"].object)
+        mGameplaySceneFilepath = j["gameplayScene"].str;
+        foreach (levelNumber, levelFilepath; j["levels"].object)
         {
-            int mapIdx = sceneNumber.to!int;
-            mGameplayScenes[mapIdx] = sceneFilepath.str;
+            int mapIdx = levelNumber.to!int;
+            mGameplayScenes[mapIdx] = levelFilepath.str;
         }
     }
 
@@ -110,16 +112,18 @@ struct GameApplication
             int colorIdx = cast(int) colorInfo["tileIdx"].integer;
             mapIdxName("balloons", colorIdx, color);
 
+            float width = colorInfo["width"].floating;
+            float height = colorInfo["height"].floating;
             float speed = colorInfo["speed"].floating;
             if ("splitColor" in colorInfo)
             {
                 string splitColor = colorInfo["splitColor"].str;
                 int splitCount = cast(int) colorInfo["splitCount"].integer;
-                mNameToInfo["balloons"][color] = new BalloonInfo(speed, splitColor, splitCount);
+                mNameToInfo["balloons"][color] = new BalloonInfo(width, height, speed, splitColor, splitCount);
             }
             else
             {
-                mNameToInfo["balloons"][color] = new BalloonInfo(speed);
+                mNameToInfo["balloons"][color] = new BalloonInfo(width, height, speed);
             }
         }
 
@@ -128,10 +132,14 @@ struct GameApplication
             int towerIdx = cast(int) towerInfo["tileIdx"].integer;
             mapIdxName("towers", towerIdx, tower);
 
+            float width = towerInfo["width"].floating;
+            float height = towerInfo["height"].floating;
             string bullet = towerInfo["bullet"].str;
             string script = towerInfo["script"].str;
             int cost = cast(int) towerInfo["cost"].integer;
-            mNameToInfo["towers"][tower] = new TowerInfo(bullet, script, cost);
+            long attackRange = towerInfo["attackRange"].integer;
+            long cooldownMS = towerInfo["cooldownMS"].integer;
+            mNameToInfo["towers"][tower] = new TowerInfo(width, height, bullet, script, cost, attackRange, cooldownMS);
         }
 
         foreach (string bullet, ref JSONValue bulletInfo; j["bullets"])
@@ -139,8 +147,10 @@ struct GameApplication
             int bulletIdx = cast(int) bulletInfo["tileIdx"].integer;
             mapIdxName("bullets", bulletIdx, bullet);
 
+            float width = bulletInfo["width"].floating;
+            float height = bulletInfo["height"].floating;
             float speed = bulletInfo["speed"].floating;
-            mNameToInfo["bullets"][bullet] = new BulletInfo(speed);
+            mNameToInfo["bullets"][bullet] = new BulletInfo(width, height, speed);
         }
     }
 
@@ -261,7 +271,7 @@ struct GameApplication
     void switchToGameplay()
     {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        mCurrentScene = new GameplayScene(&this, mRenderer, mGameplayScenes[mSelectedMap]);
+        mCurrentScene = new GameplayScene(&this, mRenderer, mGameplaySceneFilepath, mGameplayScenes[mSelectedMap]);
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
     }

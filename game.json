@@ -7,8 +7,9 @@
         "bullets" : "./assets/jsons/tilesets/bullets.json"
     },
     "mainMenuScene" : "./assets/jsons/mainMenuScene.json",
-    "levelEditorScene" : "/assets/jsons/levelEditorScene.json",
-    "gameplayScenes" : {
+    "levelEditorScene" : "./assets/jsons/levelEditorScene.json",
+    "gameplayScene" : "./assets/jsons/gameplayScene.json",
+    "levels" : {
         "1" : "./assets/jsons/map1/level.json",
         "2" : "./assets/jsons/map2/level.json",
         "3" : "./assets/jsons/map3/level.json",

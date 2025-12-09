@@ -108,11 +108,9 @@ private:
         if (mInfo.mSplitColor !is null)
         { // split balloon (note: could split into only one) 
             split();
+            
         }
-        else
-        { // destroy balloon
-            go.getScene().destroyBalloon(go);
-        }
+        go.getScene().destroyBalloon(go);
     }
 
     // split balloon
@@ -121,17 +119,14 @@ private:
         GameObject go = GameObject.getGameObject(mOwner);
         ref scene = go.mGameplayScene;
 
-        switchColor(mInfo.mSplitColor);
-        go.setAliveState(true);
-
-        for (size_t i = 1; i < mInfo.mSplitCount; ++i)
+        for (size_t i = 0; i < mInfo.mSplitCount; ++i)
         {
             float dist = mDistAlongPath - i * 22;
 
             float x;
             float y;
             int pathIdx;
-            if (dist < 0)
+            if (dist < tolerance)
             {
                 Vec2f start = mPath.getStartLoc();
                 x = start.x + dist;
@@ -171,23 +166,7 @@ private:
             }
 
             int splitColorIdx = scene.mApp.getIdx("balloons", mInfo.mSplitColor);
-            go.mGameplayScene.makeBalloon(splitColorIdx, x, y, 30, 30, mPath, dist);
+            go.mGameplayScene.makeBalloon(splitColorIdx, x, y, mPath, dist);
         }
     }
-
-    void switchColor(string newColor)
-    {
-        GameObject go = GameObject.getGameObject(mOwner);
-        SDL_Renderer* renderer = go.getScene().mRenderer;
-
-        string bmpFilepath = go.getScene().getBmpFilepath("balloons");
-        SDL_FRect* selection = go.getScene().getSelection("balloons", newColor);
-        go.addComponent!(ComponentType.TEXTURE)(new TextureComponent(renderer,
-                bmpFilepath, selection));
-
-        BalloonScript newScript = go.getScene().generateBalloonScript(newColor,
-                mPath, mDistAlongPath);
-        go.assignScript(newScript);
-    }
-
 }

@@ -2,6 +2,14 @@ module utility.info;
 
 abstract class Info
 {
+    float mWidth;
+    float mHeight;
+
+    this(float width, float height)
+    {
+        mWidth = width;
+        mHeight = height;
+    }
 }
 
 class BalloonInfo : Info
@@ -10,8 +18,9 @@ class BalloonInfo : Info
     string mSplitColor;
     int mSplitCount;
 
-    this(float speed, string splitColor = null, int splitCount = 0)
+    this(float width, float height, float speed, string splitColor = null, int splitCount = 0)
     {
+        super(width, height);
         mSpeed = speed;
         mSplitColor = splitColor;
         mSplitCount = splitCount;
@@ -23,12 +32,17 @@ class TowerInfo : Info
     string mBullet;
     string mScript;
     int mCost;
+    long mAttackRange;
+    long mCooldownMS;
 
-    this(string bullet, string script, int cost)
+    this(float width, float height, string bullet, string script, int cost, long attackRange, long cooldownMS)
     {
+        super(width, height);
         mBullet = bullet;
         mScript = script;
         mCost = cost;
+        mAttackRange = attackRange;
+        mCooldownMS = cooldownMS;
     }
 }
 
@@ -36,8 +50,9 @@ class BulletInfo : Info
 {
     float mSpeed;
 
-    this(float speed)
+    this(float width, float height, float speed)
     {
+        super(width, height);
         mSpeed = speed;
     }
 }

@@ -115,7 +115,7 @@ class Popup
         float textScale = 1.0;
         float textX = mRect.x + mRect.w / 2 - getTextWidth(mMessage, textScale) / 2;
         float textY = mRect.y + mRect.h / 2 - 5.0;
-        SDL_SetRenderDrawColor(renderer, 255, 0, 0, SDL_ALPHA_OPAQUE);
+        SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
         TextRenderer.renderText(renderer, mMessage, textX, textY, textScale);
         mCloseButton.render(renderer, textScale);
     }

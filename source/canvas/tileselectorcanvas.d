@@ -35,7 +35,10 @@ class TileSelectorCanvas : TilemapCanvas
                 int selectedTile = mTileSelectorEditor.getSelectedTile();
                 if (selectedTile != -1)
                 {
-                    mIsDirty = true;
+                    if (mTileSelectorEditor.mTilemap.mTileSet.checkTileName(selectedTile, "path"))
+                    {
+                        mIsDirty = true;
+                    }
                     mTilemap.setTile(selectedTile, mHoveredRow, mHoveredCol);
                 }
             }

@@ -8,6 +8,13 @@ import scenes.gameplayscene;
 import scripts.script;
 import component;
 
+enum GameObjectType
+{
+    BALLOON,
+    BULLET,
+    TOWER
+}
+
 class GameObject
 {
     // Map of all game objects
@@ -28,8 +35,9 @@ class GameObject
     IScript mScript;
     bool mIsAlive;
     string mName;
+    GameObjectType mType;
 
-    this(GameplayScene s, string name)
+    this(GameplayScene s, string name, GameObjectType type)
     {
         mGameplayScene = s;
 
@@ -40,6 +48,7 @@ class GameObject
 
         mIsAlive = true;
         mName = name;
+        mType = type;
     }
 
     void handleInput(SDL_Event event)

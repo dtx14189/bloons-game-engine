@@ -10,9 +10,10 @@ import gameobject;
 
 class SimpleTowerScript : TowerScript
 {
-    const float mAttackRange = 140.0f;
-    const long mCooldownMs = 600;
-    long mLastShotTick = 0;
+    this(long attackRange, long cooldownMS) 
+    {
+        super(attackRange, cooldownMS);
+    }
 
     override void update()
     {

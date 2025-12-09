@@ -62,8 +62,6 @@ class WaveEditor : Editor
 {
     const int mSegmentLimit = 20;
 
-    Button[] mButtons;
-
     bool mReturnToTileSelectorEditor;
 
     Path mPath; // path the balloons take for the wave
@@ -94,7 +92,7 @@ class WaveEditor : Editor
     // back arrow button (to go back to tile selector)
     void createExitButton()
     {
-        mButtons ~= Button(ButtonType.EXIT, mRect.x + 10, mRect.y + 10, 20, 20, "<-");
+        mButtons ~= Button(ButtonType.EXIT, mRect.x + 10, mRect.y + 10, 18, 18, "<-");
     }
 
     void createAddSegmentButton()
@@ -296,33 +294,8 @@ class WaveEditor : Editor
         return waveFilepath;
     }
 
-private:
-    // checks if path is complete
-    bool isComplete()
-    {
-        if (mPath.isEmpty())
-        {
-            return false;
-        }
-
-        Vec2f endLoc = mPath.getEndLoc();
-        Tilemap tilemap = (cast(LevelEditorScene) mScene).mCurrentCanvas.getTilemap();
-        SDL_Point endRowCol = tilemap.coordsToIndices(endLoc.x, endLoc.y);
-        return tilemap.isValidEndPos(endRowCol.x, endRowCol.y);
-    }
-
-    void handleMouseClick(float mouseX, float mouseY)
-    {
-        foreach (ref button; mButtons)
-        {
-            if (button.contains(mouseX, mouseY))
-            { // button clicked
-                clickButton(button);
-            }
-        }
-    }
-
-    void clickButton(ref Button button)
+protected:
+    override void clickButton(ref Button button)
     {
         switch (button.mType)
         {
@@ -357,6 +330,21 @@ private:
         default:
             break;
         }
+    }
+
+private:
+    // checks if path is complete
+    bool isComplete()
+    {
+        if (mPath.isEmpty())
+        {
+            return false;
+        }
+
+        Vec2f endLoc = mPath.getEndLoc();
+        Tilemap tilemap = (cast(LevelEditorScene) mScene).mCurrentCanvas.getTilemap();
+        SDL_Point endRowCol = tilemap.coordsToIndices(endLoc.x, endLoc.y);
+        return tilemap.isValidEndPos(endRowCol.x, endRowCol.y);
     }
 
     void incrementDecrement(ref Button button, int factor)

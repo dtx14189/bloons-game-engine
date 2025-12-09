@@ -1,9 +1,14 @@
 {
-    "filepath" : "./assets/images/ground_8x4.bmp",
+    "filepath" : "./assets/images/ground_2280x760.bmp",
     "format" : {
-        "width" : 8,
-        "height" : 4,
-        "tileWidth" : 4,
-        "tileHeight" : 4
+        "width" : 2280,
+        "height" : 760,
+        "tileWidth" : 760,
+        "tileHeight" : 760
+    },
+    "mapping" : {
+        "0" : "grass",
+        "1" : "path",
+        "2" : "water"
     }
 }

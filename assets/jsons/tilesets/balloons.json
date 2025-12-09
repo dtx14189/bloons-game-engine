@@ -1,7 +1,7 @@
 {
-    "filepath" : "./assets/images/balloons_60x20.bmp",
+    "filepath" : "./assets/images/balloons_120x20.bmp",
     "format" : {
-        "width" : 60,
+        "width" : 120,
         "height" : 20,
         "tileWidth" : 20,
         "tileHeight" : 20

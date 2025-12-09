@@ -11,11 +11,11 @@ import gameobject;
 /// A fast-firing, short-range tower.
 class FastTowerScript : TowerScript
 {
-    // Shorter range, but much faster cooldown.
-    const float mAttackRange = 110.0f;
-    const long mCooldownMs = 300;
-    long mLastShotTick = 0;
-
+    this(long attackRange, long cooldownMS) 
+    {
+        super(attackRange, cooldownMS);
+    }
+    
     override void update()
     {
         GameObject owner = GameObject.getGameObject(mOwner);

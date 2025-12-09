@@ -10,6 +10,7 @@ import scenes.scene;
 import utility.gui;
 import utility.textrenderer;
 import utility.tilemap;
+import utility.resourcemanager;
 import utility.palette;
 
 class TileSelectorEditor : Editor
@@ -20,7 +21,6 @@ class TileSelectorEditor : Editor
 
     Palette mPalette;
 
-    Button[] mButtons;
     int mNumWaves;
     int mSelectedWave;
     int mSaveMap;
@@ -103,8 +103,8 @@ class TileSelectorEditor : Editor
 
     override void render()
     {
-        // Create a grey background
-        SDL_SetRenderDrawColor(mRenderer, 160, 160, 160, SDL_ALPHA_OPAQUE);
+        // // Create a grey background
+        SDL_SetRenderDrawColor(mRenderer, 80, 80, 80, SDL_ALPHA_OPAQUE);
         SDL_RenderFillRect(mRenderer, &mRect);
 
         // render palette
@@ -186,24 +186,8 @@ class TileSelectorEditor : Editor
         mPalette.reset();
     }
 
-private:
-    bool inBounds(float x, float y)
-    {
-        return (mRect.x <= x && x < mRect.x + mRect.w && mRect.y <= y && y < mRect.y + mRect.h);
-    }
-
-    void handleMouseClick(float mouseX, float mouseY)
-    {
-        foreach (ref button; mButtons)
-        {
-            if (button.contains(mouseX, mouseY))
-            { // button clicked
-                clickButton(button);
-            }
-        }
-    }
-
-    void clickButton(ref Button button)
+protected:
+    override void clickButton(ref Button button)
     {
         switch (button.mType)
         {
@@ -233,5 +217,11 @@ private:
         default:
             break;
         }
+    }
+
+private:
+    bool inBounds(float x, float y)
+    {
+        return (mRect.x <= x && x < mRect.x + mRect.w && mRect.y <= y && y < mRect.y + mRect.h);
     }
 }

@@ -11,10 +11,10 @@ import gameobject;
 /// A long-range, slow-firing tower (sniper-style).
 class SniperTowerScript : TowerScript
 {
-    // Much longer range, but slower cooldown.
-    const float mAttackRange = 220.0f;
-    const long mCooldownMs = 1000;
-    long mLastShotTick = 0;
+    this(long attackRange, long cooldownMS) 
+    {
+        super(attackRange, cooldownMS);
+    }
 
     override void update()
     {
