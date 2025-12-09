@@ -115,15 +115,12 @@ void popped(float gap)
 
         if (mInfo.mSplitColor !is null)
         { 
-            // If it has a split color (e.g. Blue -> Red), it splits.
-            // We do NOT play the sound here, satisfying the "only when disappear" requirement.
+            // If it has a split color (e.g. Blue -> Red), it splits. We do NOT play the sound here.
             split(gap);
         }
         else
         {
-            // If mSplitColor is null, this is the final layer (e.g. Red balloon).
-            // It will disappear completely.
-            
+            // If mSplitColor is null, this is the final layer (e.g. Red balloon). 
             // We only play the pop sound if it was actually hit by a tower.
             if (wasHit)
             {

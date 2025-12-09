@@ -4,7 +4,6 @@ import bindbc.sdl;
 import std.string;
 import std.stdio;
 
-// Map Uint8/Uint32 to standard D types
 alias Uint8 = ubyte;
 alias Uint32 = uint;
 
@@ -14,7 +13,6 @@ struct Sound {
     SDL_AudioSpec spec;
 }
 
-// usage looks like: ResourceManager.getInstance().someMethod
 struct ResourceManager
 {
     static ResourceManager* getInstance()
@@ -26,8 +24,8 @@ struct ResourceManager
         return mInstance;
     }
 
-    // --- AUDIO SYSTEM START ---
-    SDL_AudioStream* mStream; // SDL3 uses Audio Streams
+
+    SDL_AudioStream* mStream; 
     bool mAudioInitialized = false;
 
     void initAudio()
@@ -35,9 +33,6 @@ struct ResourceManager
         if (mAudioInitialized) return;
 
         // Open default playback device as a stream
-        // SDL3: SDL_OpenAudioDeviceStream(devID, spec, callback, userdata)
-        // We pass NULL for spec to accept device default.
-        // We pass NULL for callback to use push model.
         mStream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, null, null, null);
 
         if (mStream is null)
@@ -68,8 +63,6 @@ struct ResourceManager
             Sound* snd = mSoundResourceMap[filename];
             
             // Set the stream's input format to match the WAV file's format.
-            // SDL3 will automatically convert this to the device's output format.
-            // Argument 3 (output_spec) is null because we don't want to change the output format.
             SDL_SetAudioStreamFormat(mStream, &snd.spec, null);
 
             // Push the audio data into the stream
@@ -83,8 +76,6 @@ struct ResourceManager
 
         Sound* newSound = new Sound();
         
-        // SDL3: SDL_LoadWAV returns bool (true on success, false on failure)
-        // It takes: (path, spec, buffer_ptr, length_ptr)
         if (!SDL_LoadWAV(filename.toStringz, &newSound.spec, &newSound.buffer, &newSound.length))
         {
             writeln("Failed to load WAV: ", filename, " Error: ", fromStringz(SDL_GetError()));
@@ -93,7 +84,6 @@ struct ResourceManager
 
         mSoundResourceMap[filename] = newSound;
     }
-    // --- AUDIO SYSTEM END ---
 
     static SDL_Texture* loadImageResource(SDL_Renderer* renderer, string filename)
     {
