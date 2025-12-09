@@ -35,7 +35,8 @@ class TowerInfo : Info
     long mAttackRange;
     long mCooldownMS;
 
-    this(float width, float height, string bullet, string script, int cost, long attackRange, long cooldownMS)
+    this(float width, float height, string bullet, string script, int cost,
+            long attackRange, long cooldownMS)
     {
         super(width, height);
         mBullet = bullet;

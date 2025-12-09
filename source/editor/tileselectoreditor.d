@@ -76,7 +76,7 @@ class TileSelectorEditor : Editor
         case SDL_EVENT_KEY_DOWN:
             if (event.key.key == SDLK_ESCAPE)
             {
-                (cast(LevelEditorScene)mScene).mReturnToMenu = true;
+                (cast(LevelEditorScene) mScene).mReturnToMenu = true;
             }
             break;
         case SDL_EVENT_MOUSE_MOTION:
@@ -214,7 +214,7 @@ protected:
                 mSelectedWave = button.mNum;
             }
             else
-            {   
+            {
                 createInvalidTilemapPopup();
             }
             break;
@@ -232,13 +232,13 @@ private:
         return (mRect.x <= x && x < mRect.x + mRect.w && mRect.y <= y && y < mRect.y + mRect.h);
     }
 
-    void createInvalidTilemapPopup() 
+    void createInvalidTilemapPopup()
     {
         string[] lines;
         lines ~= "--ERROR--";
         lines ~= "NO PATH OR INVALID TILEMAP";
         lines ~= "";
-        lines ~= "EVERY PATH MUST STRETCH ACROSS ENTIRE WIDTH"; 
+        lines ~= "EVERY PATH MUST STRETCH ACROSS ENTIRE WIDTH";
         mScene.mApp.createPopup(lines);
     }
 }

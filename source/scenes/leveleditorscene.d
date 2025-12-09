@@ -145,7 +145,7 @@ class LevelEditorScene : Scene
 
     void saveMap(int mapNo)
     {
-        mApp.createPopup(["SAVED TO MAP "~mapNo.to!string]);
+        mApp.createPopup(["SAVED TO MAP " ~ mapNo.to!string]);
         writeln("Saving map " ~ mapNo.to!string);
 
         string mapDirFilepath = "./assets/jsons/map" ~ (mapNo.to!string);

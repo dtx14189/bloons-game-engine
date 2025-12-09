@@ -119,7 +119,8 @@ struct GameApplication
             {
                 string splitColor = colorInfo["splitColor"].str;
                 int splitCount = cast(int) colorInfo["splitCount"].integer;
-                mNameToInfo["balloons"][color] = new BalloonInfo(width, height, speed, splitColor, splitCount);
+                mNameToInfo["balloons"][color] = new BalloonInfo(width, height,
+                        speed, splitColor, splitCount);
             }
             else
             {
@@ -139,7 +140,8 @@ struct GameApplication
             int cost = cast(int) towerInfo["cost"].integer;
             long attackRange = towerInfo["attackRange"].integer;
             long cooldownMS = towerInfo["cooldownMS"].integer;
-            mNameToInfo["towers"][tower] = new TowerInfo(width, height, bullet, script, cost, attackRange, cooldownMS);
+            mNameToInfo["towers"][tower] = new TowerInfo(width, height, bullet,
+                    script, cost, attackRange, cooldownMS);
         }
 
         foreach (string bullet, ref JSONValue bulletInfo; j["bullets"])
@@ -271,7 +273,8 @@ struct GameApplication
     void switchToGameplay()
     {
         writeln("Switching to gameplay with map ", mSelectedMap);
-        mCurrentScene = new GameplayScene(&this, mRenderer, mGameplaySceneFilepath, mGameplayScenes[mSelectedMap]);
+        mCurrentScene = new GameplayScene(&this, mRenderer,
+                mGameplaySceneFilepath, mGameplayScenes[mSelectedMap]);
         mGameState = GameState.GAMEPLAY;
         writeln("Swtiched to gameplay scene successfully!");
     }

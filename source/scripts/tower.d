@@ -14,7 +14,7 @@ abstract class TowerScript : IScript
     long mCooldownMs;
     long mLastShotTick;
 
-    this(long attackRange, long cooldownMS) 
+    this(long attackRange, long cooldownMS)
     {
         mAttackRange = attackRange;
         mCooldownMs = cooldownMS;

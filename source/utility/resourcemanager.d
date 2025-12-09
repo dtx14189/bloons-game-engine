@@ -7,7 +7,8 @@ import std.stdio;
 alias Uint8 = ubyte;
 alias Uint32 = uint;
 
-struct Sound {
+struct Sound
+{
     Uint8* buffer;
     Uint32 length;
     SDL_AudioSpec spec;
@@ -29,9 +30,10 @@ struct ResourceManager
         if (!(filename in mImageResourceMap))
         {
             SDL_Surface* surface = SDL_LoadBMP(filename.toStringz);
-            if (surface is null) {
-                 writeln("Failed to load image: ", filename);
-                 return null;
+            if (surface is null)
+            {
+                writeln("Failed to load image: ", filename);
+                return null;
             }
             SDL_Texture* texture = createTexture(renderer, surface);
             mImageResourceMap[filename] = texture;
@@ -41,7 +43,7 @@ struct ResourceManager
 
 private:
     static ResourceManager* mInstance;
-    static SDL_Texture*[string] mImageResourceMap; 
+    static SDL_Texture*[string] mImageResourceMap;
 
     static SDL_Texture* createTexture(SDL_Renderer* renderer, SDL_Surface* surface)
     {

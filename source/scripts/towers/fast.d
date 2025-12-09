@@ -11,11 +11,11 @@ import gameobject;
 /// A fast-firing, short-range tower.
 class FastTowerScript : TowerScript
 {
-    this(long attackRange, long cooldownMS) 
+    this(long attackRange, long cooldownMS)
     {
         super(attackRange, cooldownMS);
     }
-    
+
     override void update()
     {
         GameObject owner = GameObject.getGameObject(mOwner);

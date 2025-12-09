@@ -23,15 +23,17 @@ class GameplayEditor : Editor
     {
         super(scene, renderer);
 
-        // Construct palette
+        // Construct palette (positioned below the Wave/Money/Health text)
         float margin = 40;
+        float topOffset = 70; // Space for game data text at top
         float x = mRect.x + margin;
-        float y = mRect.y + margin;
+        float y = mRect.y + topOffset;
         float w = mRect.w - 2 * margin;
-        float h = mRect.h / 2.0 - 2 * margin;
+        float h = mRect.h / 2.0 - topOffset - margin;
         mPalette = Palette(renderer, tileSet, x, y, w, h);
 
-        mButtons ~= Button(ButtonType.WAVE, mRect.x + mRect.w/2 - 110/2, 445, 110, 25, "START WAVE");
+        mButtons ~= Button(ButtonType.WAVE, mRect.x + mRect.w / 2 - 110 / 2, 445,
+                110, 25, "START WAVE");
     }
 
     override void handleInput(SDL_Event event)
@@ -42,7 +44,7 @@ class GameplayEditor : Editor
         {
             float mouseX = event.motion.x;
             float mouseY = event.motion.y;
-            foreach (ref button ; mButtons)
+            foreach (ref button; mButtons)
             {
                 button.mIsHovered = button.contains(mouseX, mouseY);
             }
@@ -66,12 +68,12 @@ class GameplayEditor : Editor
     override void render()
     {
         if (mBackgroundImagePath !is null)
-        {  
+        {
             SDL_Texture* bgTexture = ResourceManager.getInstance()
                 .loadImageResource(mRenderer, mBackgroundImagePath);
             SDL_RenderTexture(mRenderer, bgTexture, null, &mRect);
         }
-        else 
+        else
         {
             // Fallback: Create a grey background
             SDL_SetRenderDrawColor(mRenderer, 80, 80, 80, SDL_ALPHA_OPAQUE);
@@ -84,19 +86,19 @@ class GameplayEditor : Editor
         // render info of selected tower
         displayInfo(mPalette.getSelectedTile());
 
-        foreach (ref button ; mButtons) 
+        foreach (ref button; mButtons)
         {
-            if (button.mType == ButtonType.WAVE) 
+            if (button.mType == ButtonType.WAVE)
             {
-                if ((cast(GameplayScene)mScene).isWaveReady())
+                if ((cast(GameplayScene) mScene).isWaveReady())
                 {
-                    if (button.mType == ButtonType.WAVE) 
+                    if (button.mType == ButtonType.WAVE)
                     {
                         button.render(mRenderer, 1.0);
                     }
                 }
-            }   
-            else 
+            }
+            else
             {
                 button.render(mRenderer, 1.0);
             }
@@ -119,9 +121,9 @@ protected:
         switch (button.mType)
         {
         case ButtonType.WAVE:
-            if ((cast(GameplayScene)mScene).isWaveReady())
+            if ((cast(GameplayScene) mScene).isWaveReady())
             {
-                (cast(GameplayScene)mScene).startWave();
+                (cast(GameplayScene) mScene).startWave();
             }
             break;
         default:
@@ -130,9 +132,9 @@ protected:
     }
 
 private:
-    void displayInfo(int towerIdx) 
+    void displayInfo(int towerIdx)
     {
-        if (towerIdx == -1) 
+        if (towerIdx == -1)
         {
             return;
         }

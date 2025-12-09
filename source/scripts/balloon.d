@@ -103,12 +103,12 @@ class BalloonScript : IScript
 
 private:
     // logic for when the balloon is popped
-void popped(float gap)
+    void popped(float gap)
     {
         GameObject go = GameObject.getGameObject(mOwner);
 
         if (mInfo.mSplitColor !is null)
-        { 
+        {
             // If it has a split color (e.g. Blue -> Red), it splits.
             split(gap);
         }

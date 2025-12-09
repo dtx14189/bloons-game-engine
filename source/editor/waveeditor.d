@@ -132,23 +132,23 @@ class WaveEditor : Editor
         mButtons ~= Button(ButtonType.DECREMENT, rightX, lowerY, size, size, "v", 0);
     }
 
-    void createHelpButton() 
+    void createHelpButton()
     {
         float w = 50;
         float h = 20;
-        float x = mRect.x + mRect.w/2 - w/2;
+        float x = mRect.x + mRect.w / 2 - w / 2;
         float y = mRect.y + mRect.h - h - 5;
         mButtons ~= Button(ButtonType.HELP, x, y, w, h, "HELP");
     }
 
     override void handleInput(SDL_Event event)
     {
-        switch (event.type) 
+        switch (event.type)
         {
         case SDL_EVENT_KEY_DOWN:
             if (event.key.key == SDLK_ESCAPE)
             {
-                (cast(LevelEditorScene)mScene).mReturnToMenu = true;
+                (cast(LevelEditorScene) mScene).mReturnToMenu = true;
                 clearPath();
             }
             else if (event.key.key == SDLK_BACKSPACE)
@@ -397,7 +397,7 @@ private:
         lines ~= "CLICK ON TILEMAP TO BUILD PATH";
         lines ~= "BACKSPACE TO REMOVE LAST POINT";
         lines ~= "GREEN = START";
-        lines ~= "RED = END"; 
+        lines ~= "RED = END";
         mScene.mApp.createPopup(lines);
     }
 

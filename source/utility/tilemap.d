@@ -84,9 +84,9 @@ class TileSet
                 }
             }
 
-            if ("mapping" in jsn) 
+            if ("mapping" in jsn)
             {
-                foreach (string tileIdx, JSONValue name ; jsn["mapping"])
+                foreach (string tileIdx, JSONValue name; jsn["mapping"])
                 {
                     mIdxToName[tileIdx.to!int] = name.str;
                 }
@@ -175,7 +175,7 @@ class TileSet
         return mBmpFilepath;
     }
 
-    string getTileName(int tileIdx) 
+    string getTileName(int tileIdx)
     {
         if (tileIdx !in mIdxToName)
         {
@@ -297,7 +297,7 @@ class Tilemap
         return mTileSet.checkTileName(mTiles[row][col], "path");
     }
 
-    bool isLandTile(int row, int col) 
+    bool isLandTile(int row, int col)
     {
         if (row < 0 || row >= mNumTilesHeight || col < 0 || col >= mNumTilesWidth)
         {

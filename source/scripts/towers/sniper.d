@@ -11,7 +11,7 @@ import gameobject;
 /// A long-range, slow-firing tower (sniper-style).
 class SniperTowerScript : TowerScript
 {
-    this(long attackRange, long cooldownMS) 
+    this(long attackRange, long cooldownMS)
     {
         super(attackRange, cooldownMS);
     }

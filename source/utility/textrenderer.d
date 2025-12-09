@@ -542,7 +542,7 @@ struct TextRenderer
             drawPixel(renderer, x + pixelSize, y + pixelSize * 3, pixelSize);
             drawPixel(renderer, x + pixelSize * 2, y + pixelSize * 4, pixelSize);
             break;
-        
+
         case ')':
             drawPixel(renderer, x + pixelSize, y, pixelSize);
             drawPixel(renderer, x + pixelSize * 2, y + pixelSize, pixelSize);

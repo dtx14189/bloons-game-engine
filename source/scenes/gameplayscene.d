@@ -72,7 +72,7 @@ struct Wave
                 int colorIdx = segment[0];
                 int count = segment[1];
                 string color = mScene.mApp.getName("balloons", colorIdx);
-                BalloonInfo info = cast(BalloonInfo)mScene.mApp.getInfo("balloons", color);
+                BalloonInfo info = cast(BalloonInfo) mScene.mApp.getInfo("balloons", color);
                 float speed = info.mSpeed;
                 for (int i = 0; i < count; ++i)
                 {
@@ -118,9 +118,11 @@ class GameplayScene : Scene
         mGameOver = false;
 
         // "hard-coded" deliberately, add tower scripts here
-        mTowerScripts["simple"] = (long range, long cooldown) => new SimpleTowerScript(range, cooldown);
+        mTowerScripts["simple"] = (long range, long cooldown) => new SimpleTowerScript(range,
+                cooldown);
         mTowerScripts["fast"] = (long range, long cooldown) => new FastTowerScript(range, cooldown);
-        mTowerScripts["sniper"] = (long range, long cooldown) => new SniperTowerScript(range, cooldown);
+        mTowerScripts["sniper"] = (long range, long cooldown) => new SniperTowerScript(range,
+                cooldown);
 
         loadLevelData(levelFilepath);
         loadSceneData(sceneFilepath);
@@ -161,7 +163,7 @@ class GameplayScene : Scene
         auto jsonFileContents = myFile.byLine.joiner("\n");
         auto j = parseJSON(jsonFileContents);
 
-        if ("editorBackground" in j) 
+        if ("editorBackground" in j)
         {
             mGameplayEditor.assignBackground(j["editorBackground"].str);
         }
@@ -188,7 +190,7 @@ class GameplayScene : Scene
     // Game logic will go here
     override void update()
     {
-        if (!mGameOver) 
+        if (!mGameOver)
         {
             processCurrentWave();
 
@@ -239,10 +241,16 @@ class GameplayScene : Scene
         string moneyText = "MONEY " ~ mGameData.mMoney.to!string;
         string healthText = "HEALTH " ~ mGameData.mHealth.to!string;
 
-        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE); // yellow
-        TextRenderer.renderText(mRenderer, waveNoText, 10, 10);
-        TextRenderer.renderText(mRenderer, moneyText, 10, 30);
-        TextRenderer.renderText(mRenderer, healthText, 10, 50);
+        // Render centered in the right sidebar (sidebar: x=480, width=160)
+        float sidebarX = 480;
+        float sidebarW = 160;
+        float sidebarCenterX = sidebarX + sidebarW / 2;
+        float scale = 1.0;
+
+        SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
+        TextRenderer.renderText(mRenderer, waveNoText, sidebarCenterX - getTextWidth(waveNoText, scale) / 2, 8);
+        TextRenderer.renderText(mRenderer, moneyText, sidebarCenterX - getTextWidth(moneyText, scale) / 2, 24);
+        TextRenderer.renderText(mRenderer, healthText, sidebarCenterX - getTextWidth(healthText, scale) / 2, 40);
     }
 
     bool shouldReturnToMenu()
@@ -260,7 +268,8 @@ class GameplayScene : Scene
         string bmpFilepath = getBmpFilepath("balloons");
         SDL_FRect* selection = getSelection("balloons", name);
         BalloonInfo info = cast(BalloonInfo) mApp.getInfo("balloons", name);
-        GameObject balloon = makeSprite(GameObjectType.BALLOON, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
+        GameObject balloon = makeSprite(GameObjectType.BALLOON, name,
+                bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
         balloon.assignScript(generateBalloonScript(name, path, distAlongPath));
         ++mGameData.mBalloonCount;
         mGameObjects ~= balloon;
@@ -275,7 +284,8 @@ class GameplayScene : Scene
         string bmpFilepath = tileSet.getTileBmpFilepath(towerIdx);
         SDL_FRect* selection = tileSet.getSelection(towerIdx);
         TowerInfo info = cast(TowerInfo) mApp.getInfo("towers", name);
-        GameObject tower = makeSprite(GameObjectType.TOWER, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
+        GameObject tower = makeSprite(GameObjectType.TOWER, name, bmpFilepath,
+                x, y, info.mWidth, info.mHeight, selection);
         tower.assignScript(generateTowerScript(name));
         mGameObjects ~= tower;
     }
@@ -286,7 +296,8 @@ class GameplayScene : Scene
         string bmpFilepath = getBmpFilepath("bullets");
         SDL_FRect* selection = getSelection("bullets", name);
         BulletInfo info = cast(BulletInfo) mApp.getInfo("bullets", name);
-        GameObject bullet = makeSprite(GameObjectType.BULLET, name, bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
+        GameObject bullet = makeSprite(GameObjectType.BULLET, name,
+                bmpFilepath, x, y, info.mWidth, info.mHeight, selection);
         bullet.assignScript(generateBulletScript(name, targetId));
         mGameObjects ~= bullet;
     }
@@ -304,7 +315,7 @@ class GameplayScene : Scene
         TowerInfo info = cast(TowerInfo) mApp.getInfo("towers", name);
         return mTowerScripts[info.mScript](info.mAttackRange, info.mCooldownMS);
     }
-    
+
     BulletScript generateBulletScript(string name, size_t targetId)
     {
         BulletInfo info = cast(BulletInfo) mApp.getInfo("bullets", name);
@@ -414,7 +425,7 @@ class GameplayScene : Scene
         mGameData.mHealth += delta;
         return true;
     }
-    
+
     bool isWaveReady()
     {
         return mGameData.mWaveReady;
@@ -424,12 +435,12 @@ class GameplayScene : Scene
     {
         mWaves[mGameData.mWaveNo - 1].start(); // load all balloons in for wave
         mGameData.mWaveReady = false;
-    }  
+    }
 
 private:
     // makes a generic sprite 
-    GameObject makeSprite(GameObjectType type, string name, string texturePath, float x, float y,
-            float w, float h, SDL_FRect* selection = null)
+    GameObject makeSprite(GameObjectType type, string name, string texturePath,
+            float x, float y, float w, float h, SDL_FRect* selection = null)
     {
         writeln("Creating ", name, " GameObject");
         GameObject go = new GameObject(this, name, type);
@@ -448,7 +459,7 @@ private:
 
     void processCurrentWave()
     {
-        if (!mGameData.mWaveReady) 
+        if (!mGameData.mWaveReady)
         {
             // Check if current wave is done
             if (mGameData.mBalloonCount == 0)
@@ -458,7 +469,7 @@ private:
                     mGameData.mWaveNo += 1;
                     mGameData.mWaveReady = true;
                 }
-                else 
+                else
                 {
                     mGameOver = true;
                     mApp.createPopup(["YOU BEAT ALL THE WAVES!"]);
@@ -478,7 +489,7 @@ private:
         }
     }
 
-    void remove(GameObject go) 
+    void remove(GameObject go)
     {
         mToBeRemoved[go.getId()] = true;
     }

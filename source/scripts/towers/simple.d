@@ -10,7 +10,7 @@ import gameobject;
 
 class SimpleTowerScript : TowerScript
 {
-    this(long attackRange, long cooldownMS) 
+    this(long attackRange, long cooldownMS)
     {
         super(attackRange, cooldownMS);
     }

@@ -117,10 +117,10 @@ class Popup
         float textHeight = getTextHeight("A", textScale);
         float spacing = 8.0 * textScale;
 
-        int numLines = cast(int)mLines.length;
+        int numLines = cast(int) mLines.length;
         float startTextOffset = textHeight * (numLines / 2.0) + spacing * ((numLines - 1) / 2.0);
         float startTextY = mRect.y + mRect.h / 2 - startTextOffset;
-        
+
         SDL_SetRenderDrawColor(renderer, 255, 255, 255, SDL_ALPHA_OPAQUE);
         for (size_t i = 0; i < numLines; ++i)
         {
