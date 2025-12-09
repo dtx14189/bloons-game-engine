@@ -474,7 +474,7 @@ private:
         if (mGameData.mHealth <= 0)
         {
             mGameOver = true;
-            mApp.createPopup(["YOU LOST"]);
+            mApp.createPopup(["YOU LOSE!"]);
         }
     }
 

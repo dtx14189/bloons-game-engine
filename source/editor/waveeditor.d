@@ -390,14 +390,14 @@ private:
     void createHelpPopup()
     {
         string[] lines;
+        lines ~= "A WAVE IS COMPOSED OF MULTIPLE";
+        lines ~= "CONSECUTIVE SEGMENTS";
+        lines ~= "";
+        lines ~= "EACH WAVE HAS A PATH";
         lines ~= "CLICK ON TILEMAP TO BUILD PATH";
         lines ~= "BACKSPACE TO REMOVE LAST POINT";
         lines ~= "GREEN = START";
         lines ~= "RED = END"; 
-        lines ~= "";
-        lines ~= "A WAVE IS COMPOSED OF MULTIPLE";
-        lines ~= "CONSECUTIVE SEGMENTS";
-        
         mScene.mApp.createPopup(lines);
     }
 

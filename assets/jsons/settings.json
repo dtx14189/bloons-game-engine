@@ -36,15 +36,15 @@
             "tileIdx" : 4,
             "speed" : 0.3,
             "splitColor" : "yellow",
-            "splitCount" : 1
+            "splitCount" : 2
         },
         "black" : {
             "width" : 30.0,
             "height" : 30.0,
             "tileIdx" : 5,
-            "speed" : 0.05,
+            "speed" : 0.1,
             "splitColor" : "pink",
-            "splitCount" : 2
+            "splitCount" : 3
         }
     },
     "towers" : {
@@ -54,7 +54,7 @@
             "tileIdx" : 0,
             "bullet" : "circle",
             "script" : "simple",
-            "cost" : 20,
+            "cost" : 60,
             "attackRange" : 140,
             "cooldownMS" : 600
         },
@@ -64,7 +64,7 @@
             "tileIdx" : 1,
             "bullet" : "circle",
             "script" : "fast",
-            "cost" : 25,
+            "cost" : 120,
             "attackRange" : 110,
             "cooldownMS" : 300
         },
@@ -74,7 +74,7 @@
             "tileIdx" : 2,
             "bullet" : "circle",
             "script" : "sniper",
-            "cost" : 40,
+            "cost" : 80,
             "attackRange" : 220,
             "cooldownMS" : 1000
         }
