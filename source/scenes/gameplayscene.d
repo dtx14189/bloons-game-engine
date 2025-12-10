@@ -248,9 +248,12 @@ class GameplayScene : Scene
         float scale = 1.0;
 
         SDL_SetRenderDrawColor(mRenderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
-        TextRenderer.renderText(mRenderer, waveNoText, sidebarCenterX - getTextWidth(waveNoText, scale) / 2, 8);
-        TextRenderer.renderText(mRenderer, moneyText, sidebarCenterX - getTextWidth(moneyText, scale) / 2, 24);
-        TextRenderer.renderText(mRenderer, healthText, sidebarCenterX - getTextWidth(healthText, scale) / 2, 40);
+        TextRenderer.renderText(mRenderer, waveNoText,
+                sidebarCenterX - getTextWidth(waveNoText, scale) / 2, 8);
+        TextRenderer.renderText(mRenderer, moneyText,
+                sidebarCenterX - getTextWidth(moneyText, scale) / 2, 24);
+        TextRenderer.renderText(mRenderer, healthText,
+                sidebarCenterX - getTextWidth(healthText, scale) / 2, 40);
     }
 
     bool shouldReturnToMenu()
