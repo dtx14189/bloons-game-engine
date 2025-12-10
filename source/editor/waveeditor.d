@@ -68,8 +68,9 @@ class WaveEditor : Editor
 
     Segment[int] mSegments;
     int mSelectedSegment;
+    int mWaveNo;
 
-    this(Scene scene, SDL_Renderer* renderer)
+    this(Scene scene, SDL_Renderer* renderer, int waveNo)
     {
         super(scene, renderer);
         mReturnToTileSelectorEditor = false;
@@ -77,6 +78,7 @@ class WaveEditor : Editor
         mPath = new Path();
 
         mSelectedSegment = -1;
+        mWaveNo = waveNo;
 
         createButtons();
     }
@@ -211,6 +213,12 @@ class WaveEditor : Editor
             }
             button.render(mRenderer, 1.0);
         }
+
+        // Draw text "Wave" centered
+        string waveText = "WAVE "~(mWaveNo.to!string);
+        float waveTextX = mRect.x + mRect.w / 2 - getTextWidth(waveText, 1.0) / 2;
+        float waveTextY = mRect.y + 10;
+        TextRenderer.renderText(mRenderer, waveText, waveTextX, waveTextY);
 
         // Draw text "Segments centered"
         float textX = mRect.x + mRect.w / 2 - getTextWidth("SEGMENTS", 1.0) / 2;

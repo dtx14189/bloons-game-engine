@@ -35,7 +35,9 @@ class TileSelectorCanvas : TilemapCanvas
                 int selectedTile = mTileSelectorEditor.getSelectedTile();
                 if (selectedTile != -1)
                 {
-                    if (mTileSelectorEditor.mTilemap.mTileSet.checkTileName(selectedTile, "path"))
+                    // mark as dirty if placed path tile or replaced tile is path
+                    if (mTileSelectorEditor.mTilemap.mTileSet.checkTileName(selectedTile, "path")
+                        || mTileSelectorEditor.mTilemap.isPathTile(mHoveredRow, mHoveredCol))
                     {
                         mIsDirty = true;
                     }

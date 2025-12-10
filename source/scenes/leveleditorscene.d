@@ -199,7 +199,7 @@ private:
     {
         if (waveNo !in mWaveEditors)
         {
-            WaveEditor waveEditor = new WaveEditor(this, mRenderer);
+            WaveEditor waveEditor = new WaveEditor(this, mRenderer, waveNo);
             mWaveEditors[waveNo] = waveEditor;
         }
         return mWaveEditors[waveNo];

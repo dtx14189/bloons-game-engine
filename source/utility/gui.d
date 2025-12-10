@@ -165,12 +165,12 @@ void drawEsc(SDL_Renderer* renderer)
 {
     // Draw ESC hint in the right sidebar (sidebar: x=480, width=160)
     // Position above the START WAVE button
-    float sidebarX = 480;
-    float sidebarW = 160;
-    float hintW = 140;
-    float hintH = 25;
-    float hintX = sidebarX + (sidebarW - hintW) / 2; // centered in sidebar
-    float hintY = 415; // above START WAVE button at y=445
+    float hintW = 100;
+    float hintH = 20;
+
+    // left bottom
+    float hintX = 10; 
+    float hintY = 450;  
 
     // Draw ESC hint background
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, SDL_ALPHA_OPAQUE);
