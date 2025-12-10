@@ -379,7 +379,13 @@ class GameplayScene : Scene
                 {
                     continue;
                 }
-                Vec2f delta = transform.getPos() - position;
+                Vec2f balloonPos = transform.getPos();
+                // Only target balloons that are visible on screen (within the 480x480 viewport)
+                if (balloonPos.x < 0 || balloonPos.x > 480 || balloonPos.y < 0 || balloonPos.y > 480)
+                {
+                    continue;
+                }
+                Vec2f delta = balloonPos - position;
                 float distance = cast(float) delta.magnitude();
                 if (distance <= range && distance < closestDistance)
                 {
